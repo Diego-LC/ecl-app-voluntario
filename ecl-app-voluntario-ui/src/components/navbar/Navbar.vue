@@ -52,7 +52,7 @@
                 </li>
                 <li class="mr-6 ">
                     <p>
-                        <router-link to="/home" class="text-white">Ayuda</router-link>
+                        <router-link to="/donate" class="text-white">Ayuda</router-link>
                     </p>
                 </li>
             </ul>

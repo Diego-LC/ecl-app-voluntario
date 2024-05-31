@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import DetailPoint from '../views/DetailPoint.vue'
+import Donate from '../views/Donate.vue'
 import Home from '../views/Home.vue'
 import Login from '../views/Login.vue'
 import PasswordRecovery from '../views/PasswordRecovery.vue'
@@ -13,6 +14,11 @@ const router = createRouter({
       path: '/',
       name: 'main',
       component: Login
+    },
+    {
+      path: '/donate',
+      name: 'donate',
+      component: Donate
     },
     {
       path: '/point',
