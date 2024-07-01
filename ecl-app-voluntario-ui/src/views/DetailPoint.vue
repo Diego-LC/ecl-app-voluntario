@@ -32,7 +32,7 @@
                         <div ref="map" class="w-full h-96 bg-gray-200 rounded-lg"></div>
                     </div>
                     <div v-else>
-                        <img :src="bigImage" alt="Big Image" class="w-full h-96 object-cover rounded-lg">
+                        <img :src="getImageUrl(bigImage)" alt="Big Image" class="w-full h-96 object-cover rounded-lg">
                     </div>
                 </div>
             </div>
@@ -75,7 +75,7 @@ export default {
     data() {
         return {
             smallImage: 'https://www.cruzroja.cl/wp-content/uploads/2021/05/10-new.jpg',
-            bigImage: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Palacio_de_La_Moneda_-_miguelreflex.jpg/1280px-Palacio_de_La_Moneda_-_miguelreflex.jpg',
+            bigImage: '', // Ahora se inicializará con la imagen del servidor
             title: 'Título del punto de acopío',
             description: 'Descripción del punto de acopío',
             mapCenter: [-38.73965, -72.59842],
@@ -98,10 +98,11 @@ export default {
         fetchPointDetails() {
             axios.get(`http://200.13.4.195:3000/api/maps/${this.id}`)
                 .then(response => {
-                    const { name, description, coordinates } = response.data;
+                    const { name, description, coordinates, image } = response.data;
                     this.title = name;
                     this.description = description;
                     this.mapCenter = coordinates;
+                    this.bigImage = image; // Asignar la URL de la imagen del servidor
                     this.initMap();
                 })
                 .catch(error => {
@@ -140,11 +141,12 @@ export default {
             if (this.showMap) {
                 this.initMap();
             }
+        },
+        getImageUrl(filename) {
+            return `http://200.13.4.195:3000/uploads/${filename}`; // Construir la URL completa de la imagen
         }
     }
 };
 </script>
 
-<style scoped>
-/* Aquí puedes agregar estilos adicionales si es necesario */
-</style>
+<style scoped></style>
