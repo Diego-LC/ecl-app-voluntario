@@ -26,7 +26,7 @@ const router = createRouter({
       component: Point
     },
     {
-      path: '/detail-point/',
+      path: '/detail-point/:id',
       name: 'detail-point',
       component: DetailPoint,
       props: true

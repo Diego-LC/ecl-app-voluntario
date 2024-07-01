@@ -4,8 +4,7 @@
         <div class="w-8/12 mx-auto bg-white rounded-lg mt-6">
             <p class="text-3xl font-bold py-4 mx-6">Detalle de punto</p>
 
-            <div class="grid grid-cols-1 md:grid-cols-6 p-2 mt-6 mx-4 rounded-lg ">
-
+            <div class="grid grid-cols-1 md:grid-cols-6 p-2 mt-6 mx-4 rounded-lg">
                 <!-- Column for main image and additional info -->
                 <div class="col-span-1 relative border border-gray-300 rounded-lg">
                     <div class="relative">
@@ -23,7 +22,6 @@
                                     {{ showMap ? 'Ver imagen' : 'Visualizar mapa' }}
                                 </button>
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -65,6 +63,7 @@
 </template>
 
 <script>
+import axios from 'axios';
 import L from 'leaflet';
 import Navbar from '../components/navbar/Navbar.vue';
 
@@ -85,10 +84,10 @@ export default {
             showMap: false // Variable para controlar la visibilidad del mapa
         };
     },
+    props: ['id'],
     mounted() {
-        // Inicializamos el mapa solo si showMap es true al montar el componente
-        if (this.showMap) {
-            this.initMap();
+        if (this.id) {
+            this.fetchPointDetails();
         }
         window.addEventListener('resize', this.handleResize);
     },
@@ -96,6 +95,19 @@ export default {
         window.removeEventListener('resize', this.handleResize);
     },
     methods: {
+        fetchPointDetails() {
+            axios.get(`http://200.13.4.195:3000/api/maps/${this.id}`)
+                .then(response => {
+                    const { name, description, coordinates } = response.data;
+                    this.title = name;
+                    this.description = description;
+                    this.mapCenter = coordinates;
+                    this.initMap();
+                })
+                .catch(error => {
+                    console.error('Error fetching point details:', error);
+                });
+        },
         initMap() {
             setTimeout(() => {
                 // Crear una instancia del mapa en this.$refs.map
@@ -115,7 +127,6 @@ export default {
                 this.handleResize();
             }, 0); // Ajusta el timeout según sea necesario
         },
-
         handleResize() {
             // Recalcular tamaño del mapa cuando se redimensiona la ventana
             if (this.mapInstance) {
