@@ -1,27 +1,41 @@
 <template>
     <div class="bg-gray-100">
         <Navbar />
-        <div class="w-11/12 mx-auto bg-white rounded-lg mt-6">
-            <p class="text-3xl font-bold py-4 mx-6 "> Detalle de punto</p>
+        <div class="w-8/12 mx-auto bg-white rounded-lg mt-6">
+            <p class="text-3xl font-bold py-4 mx-6">Detalle de punto</p>
 
-            <div class="grid grid-cols-6 p-2 mt-6 mx-4 brounded-lg gap-3 ">
+            <div class="grid grid-cols-1 md:grid-cols-6 p-2 mt-6 mx-4 rounded-lg ">
 
-                <!-- Column for small images -->
-                <div class="col-span-1 flex flex-col p-2 space-y-6">
-                    <img v-for="(image, index) in smallImages" :key="index" :src="image" alt="Small Image"
-                        class="w-full h-full object-cover">
+                <!-- Column for main image and additional info -->
+                <div class="col-span-1 relative border border-gray-300 rounded-lg">
+                    <div class="relative">
+                        <img :src="smallImage" alt="Main Image" class="w-full h-full object-cover rounded-lg">
+                        <div class=" px-1 py-3">
+                            <h3 class="text-lg font-semibold">
+                                Lugar:
+                                <br>{{ title }}
+                            </h3>
+                            <p class="text-sm text-gray-600 overflow-hidden overflow-ellipsis mt-14">
+                                {{ description }}
+                            </p>
+                            <div class="mt-14">
+                                <button class="btn-warning text-sm mx-auto block" @click="toggleMapView">
+                                    {{ showMap ? 'Ver imagen' : 'Visualizar mapa' }}
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
                 </div>
-
-                <!-- Column for main image -->
-                <div class="col-span-2 p-2">
-                    <img :src="mainImage" alt="Main Image" class=" w-full h-full object-cover">
-                </div>
-
-                <!-- Column for information container -->
-                <div class="col-span-3 p-2">
-                    <h1 class="text-2xl font-bold mb-4">{{ title }}</h1>
-                    <p class="mb-4">{{ description }}</p>
-                    <div id="map" class="w-full h-96 bg-gray-200"></div>
+                <!-- Column for information container and map -->
+                <div class="col-span-5 pl-2 relative ">
+                    <div v-if="showMap">
+                        <!-- Aquí se renderizará el mapa -->
+                        <div ref="map" class="w-full h-96 bg-gray-200 rounded-lg"></div>
+                    </div>
+                    <div v-else>
+                        <img :src="bigImage" alt="Big Image" class="w-full h-96 object-cover rounded-lg">
+                    </div>
                 </div>
             </div>
 
@@ -35,19 +49,17 @@
                 </div>
             </div>
         </div>
-        <div class=" ">
-            <!-- Sección adicional -->
-            <div class="w-full  bg-gray-200 p-12">
-                <h2 class="text-3xl font-bold text-center mb-4">Sección de Información</h2>
-                <p class="text-lg text-center">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
-                    dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
-                    ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-                    fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
-                    deserunt mollit anim id est laborum.
-                </p>
-            </div>
 
+        <!-- Sección adicional -->
+        <div class="w-full bg-gray-200 p-12">
+            <h2 class="text-3xl font-bold text-center mb-4">Sección de Información</h2>
+            <p class="text-lg text-center">
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
+                dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
+                ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
+                fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
+                deserunt mollit anim id est laborum.
+            </p>
         </div>
     </div>
 </template>
@@ -63,28 +75,61 @@ export default {
     },
     data() {
         return {
-            smallImages: [
-                'https://www.cruzroja.cl/wp-content/uploads/2021/05/10-new.jpg',
-                'https://www.cruzroja.cl/wp-content/uploads/2021/05/10-new.jpg',
-                'https://www.cruzroja.cl/wp-content/uploads/2021/05/10-new.jpg'
-            ],
-            mainImage: 'https://www.cruzroja.cl/wp-content/uploads/2021/05/10-new.jpg',
-            title: 'Título',
-            description: 'Descripción del punto de acopio',
+            smallImage: 'https://www.cruzroja.cl/wp-content/uploads/2021/05/10-new.jpg',
+            bigImage: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Palacio_de_La_Moneda_-_miguelreflex.jpg/1280px-Palacio_de_La_Moneda_-_miguelreflex.jpg',
+            title: 'Título del punto de acopío',
+            description: 'Descripción del punto de acopío',
             mapCenter: [-38.73965, -72.59842],
-            mapZoom: 13
+            mapZoom: 13,
+            mapInstance: null,
+            showMap: false // Variable para controlar la visibilidad del mapa
         };
     },
     mounted() {
-        const map = L.map('map').setView(this.mapCenter, this.mapZoom);
+        // Inicializamos el mapa solo si showMap es true al montar el componente
+        if (this.showMap) {
+            this.initMap();
+        }
+        window.addEventListener('resize', this.handleResize);
+    },
+    beforeDestroy() {
+        window.removeEventListener('resize', this.handleResize);
+    },
+    methods: {
+        initMap() {
+            setTimeout(() => {
+                // Crear una instancia del mapa en this.$refs.map
+                this.mapInstance = L.map(this.$refs.map).setView(this.mapCenter, this.mapZoom);
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        }).addTo(map);
+                // Añadir capa de OpenStreetMap
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: ''
+                }).addTo(this.mapInstance);
 
-        L.marker(this.mapCenter).addTo(map)
-            .bindPopup('Punto de acopio.')
-            .openPopup();
+                // Añadir marcador al mapa
+                L.marker(this.mapCenter).addTo(this.mapInstance)
+                    .bindPopup('Punto de acopio.')
+                    .openPopup();
+
+                // Actualizar tamaño del mapa después de inicializarlo
+                this.handleResize();
+            }, 0); // Ajusta el timeout según sea necesario
+        },
+
+        handleResize() {
+            // Recalcular tamaño del mapa cuando se redimensiona la ventana
+            if (this.mapInstance) {
+                this.mapInstance.invalidateSize();
+            }
+        },
+        toggleMapView() {
+            this.showMap = !this.showMap; // Cambiar entre mostrar el mapa y la imagen grande
+
+            // Inicializar el mapa si showMap es true al cambiar
+            if (this.showMap) {
+                this.initMap();
+            }
+        }
     }
 };
 </script>

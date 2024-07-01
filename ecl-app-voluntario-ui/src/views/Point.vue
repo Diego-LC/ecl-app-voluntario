@@ -1,17 +1,19 @@
 <template>
     <div class="bg-gray-100">
         <Navbar />
-
         <div class="container mx-auto border rounded-lg w-5/6 px-6 py-8 bg-white mt-3">
             <h1 class="text-3xl font-bold mb-4">Puntos de Acopio</h1>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
-                <div v-for="(image, index) in images" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
-                    <div id="map" :ref="'map-' + index" class="w-full h-200 rounded-lg"></div>
+                <div v-for="(map, index) in maps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
+                    <div :id="'map-' + index" class="w-full h-200 rounded-lg relative z-10"
+                        :style="{ 'pointer-events': editingIndex !== -1 ? 'none' : 'auto' }">
+                    </div>
+                    <router-link :to="{ name: 'detail-point', params: { id: map._id } }"
+                        class="btn-primary flex justify-center mt-2 space-x-2" v-if="editingIndex === -1">
+                        Ver punto
+                    </router-link>
 
-                    <p class="text-center mt-2">Detalle punto de acopio {{ index + 1 }}</p>
-
-                    <router-link to="/detail-point" class="btn-primary mt-2 mb-2 w-3/4 mx-auto block text-center">Ver punto
-                        de acopio</router-link>
+                    <p class="text-center mt-2">{{ map.name }}</p>
                 </div>
             </div>
         </div>
@@ -19,68 +21,77 @@
 </template>
 
 <script>
+import axios from 'axios';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
 
 export default {
     components: {
-        Navbar
+        Navbar,
     },
     data() {
         return {
-            images: [
-                { latlng: [-38.73965, -72.59842] },
-                { latlng: [-38.73965, -72.5984] },
-                { latlng: [-38.73965, -72.598] },
-                { latlng: [-38.73965, -72.592] },
-                { latlng: [-38.73965, -72.56] },
-                { latlng: [-38.73965, -72.57] },
-                { latlng: [-38.73965, -72.] },
-                { latlng: [-38.73965, -72.59842] },
-                { latlng: [-38.73965, -72.59842] },
-                { latlng: [-38.73965, -72.59842] }
-            ],
+            maps: [],
             editingIndex: -1,
-            maps: [] // Arreglo para almacenar las instancias de mapa Leaflet
+            editForm: {
+                _id: '',
+                name: '',
+                description: '',
+                latlng: [],
+                resources: []
+            },
+            mapInstances: [] // Array para almacenar las instancias de mapa
         };
     },
     methods: {
-
-        initMap(index) {
-            // Crea un nuevo mapa en el elemento con referencia 'map-index' y coordenadas iniciales
-            const map = L.map(this.$refs['map-' + index][0]).setView(this.images[index].latlng, 13);
-
-            // Añade una capa de mapa base (por ejemplo, OpenStreetMap)
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap contributors'
-            }).addTo(map);
-
-            // Ejemplo de marcador en las coordenadas iniciales
-            L.marker(this.images[index].latlng).addTo(map)
-                .bindPopup('Punto de acopio ' + (index + 1))
-                .openPopup();
-
-            // Guarda la instancia del mapa en el arreglo 'maps'
-            this.maps[index] = map;
+        async fetchData() {
+            try {
+                const response = await axios.get('http://200.13.4.195:3000/api/maps');
+                this.maps = response.data;
+                this.$nextTick(() => {
+                    this.initMaps();
+                });
+            } catch (error) {
+                console.error('Error al obtener los puntos de acopio:', error);
+            }
+        },
+        initMaps() {
+            this.maps.forEach((map, index) => {
+                const mapElement = document.getElementById(`map-${index}`);
+                if (mapElement) {
+                    const mapInstance = L.map(mapElement).setView(map.coordinates, 13);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: ''
+                    }).addTo(mapInstance);
+                    L.marker(map.coordinates).addTo(mapInstance)
+                        .bindPopup(map.name)
+                        .openPopup();
+                    this.mapInstances.push(mapInstance); // Agregar la instancia de mapa al array
+                } else {
+                    console.error(`Elemento de mapa no encontrado para el índice ${index}`);
+                }
+            });
         },
 
+        updateLatLng(newLatLng) {
+            this.editForm.latlng = newLatLng;
+        }
     },
     mounted() {
-        // Inicializa todos los mapas cuando el componente está montado
-        this.images.forEach((image, index) => {
-            this.initMap(index);
-        });
-    },
-
-}
+        this.fetchData();
+    }
+};
 </script>
 
 <style scoped>
-/* Ajusta los estilos según sea necesario */
-#map {
+.h-200 {
+    height: 300px;
     width: 100%;
-    height: 200px;
-    /* Ajusta la altura del mapa según tus necesidades */
+}
+
+.z-10 {
+    z-index: 10;
+    /* Ajusta el z-index del mapa para que esté delante */
 }
 </style>
