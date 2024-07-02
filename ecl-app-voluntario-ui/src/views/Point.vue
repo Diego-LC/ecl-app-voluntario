@@ -46,9 +46,15 @@ export default {
             sortedMaps: [],
             userLocation: null,
             editingIndex: -1,
-            viewMode: 'list', // Modo de vista inicial
+            editForm: {
+                _id: '',
+                name: '',
+                description: '',
+                latlng: [],
+                resources: []
+            },
             mapInstances: [], // Array para almacenar las instancias de mapa
-            mainMapInstance: null // Instancia del mapa grande
+            pointsContext: new PointsContext(new SortByProximityStrategy()) // Contexto con la estrategia de proximidad
         };
     },
     methods: {
@@ -57,18 +63,14 @@ export default {
                 const response = await axios.get('http://200.13.4.195:3000/api/maps');
                 this.maps = response.data;
                 this.$nextTick(() => {
-                    if (this.viewMode === 'list') {
-                        this.initMaps();
-                    } else {
-                        this.initMainMap();
-                    }
+                    this.initMaps();
+                    this.sortPoints();
                 });
             } catch (error) {
                 console.error('Error al obtener los puntos de acopio:', error);
             }
         },
         initMaps() {
-            this.destroyMaps(); // Destruir mapas previamente creados
             this.maps.forEach((map, index) => {
                 const mapElement = document.getElementById(`map-${index}`);
                 if (mapElement) {
@@ -85,56 +87,44 @@ export default {
                 }
             });
         },
-        initMainMap() {
-            if (this.mainMapInstance) {
-                this.mainMapInstance.remove(); // Destruir el mapa grande previamente creado
+        sortPoints() {
+            if (this.userLocation && this.maps.length > 0) {
+                this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
+            } else {
+                this.sortedMaps = this.maps; // Si no hay ubicación del usuario, mostrar los puntos sin ordenar
             }
-            this.mainMapInstance = L.map('main-map').setView([-38.74551518488264, -72.60383605957033], 12); // Inicializa con una vista global
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: ''
-            }).addTo(this.mainMapInstance);
-            this.maps.forEach(map => {
-                L.marker(map.coordinates).addTo(this.mainMapInstance)
-                    .bindPopup(map.name);
-            });
         },
-        destroyMaps() {
-            this.mapInstances.forEach(mapInstance => {
-                mapInstance.remove(); // Destruir cada instancia de mapa
-            });
-            this.mapInstances = []; // Limpiar el array de instancias de mapa
+        updateLatLng(newLatLng) {
+            this.editForm.latlng = newLatLng;
         },
-        setViewMode(mode) {
-            this.viewMode = mode;
-            this.$nextTick(() => {
-                if (this.viewMode === 'list') {
-                    this.initMaps();
-                } else if (this.viewMode === 'map') {
-                    this.initMainMap();
-                }
-            });
+        getUserLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    this.userLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    this.sortPoints(); // Llamar a sortPoints cuando se obtenga la ubicación del usuario
+                }, error => {
+                    console.error('Error al obtener la ubicación del usuario:', error);
+                });
+            } else {
+                console.error('Geolocalización no soportada por este navegador.');
+            }
         }
     },
     mounted() {
-        // Obtener ubicación del usuario
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(position => {
-                this.userLocation = {
-                    lat: position.coords.latitude,
-                    lng: position.coords.longitude
-                };
-                this.sortPoints();
-            });
-        }
-        this.fetchData();
+        this.getUserLocation(); // Obtener la ubicación del usuario al montar el componente
+        this.fetchData(); // Obtener los puntos de acopio
     },
     watch: {
         maps() {
-            this.sortPoints();
+            this.sortPoints(); // Volver a ordenar los puntos si cambian
         }
     }
 };
 </script>
+
 
 
 <style scoped>
