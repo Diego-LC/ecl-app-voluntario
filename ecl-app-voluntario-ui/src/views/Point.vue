@@ -67,12 +67,13 @@ export default {
                     L.marker(map.coordinates).addTo(mapInstance)
                         .bindPopup(map.name)
                         .openPopup();
-                    this.mapInstances.push(mapInstance);
+                    this.mapInstances.push(mapInstance); // Agregar la instancia de mapa al array
                 } else {
                     console.error(`Elemento de mapa no encontrado para el índice ${index}`);
                 }
             });
         },
+
 
         updateLatLng(newLatLng) {
             this.editForm.latlng = newLatLng;
