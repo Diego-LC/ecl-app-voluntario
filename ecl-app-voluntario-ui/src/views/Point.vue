@@ -11,7 +11,7 @@
             </div>
             <div v-if="viewMode === 'list'"
                 class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
-                <div v-for="(map, index) in maps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
+                <div v-for="(map, index) in sortedMaps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
                     <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10"
                         :class="editingIndex !== -1 ? 'pointer-events-none' : 'pointer-events-auto'"></div>
                     <router-link :to="{ name: 'detail-point', params: { id: map._id } }"
@@ -156,19 +156,6 @@ export default {
     }
 };
 </script>
-
-<style scoped>
-.pointer-events-none {
-    pointer-events: none;
-}
-
-.pointer-events-auto {
-    pointer-events: auto;
-}
-</style>
-
-
-
 
 <style scoped>
 .pointer-events-none {
