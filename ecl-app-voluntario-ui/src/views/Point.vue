@@ -46,7 +46,6 @@ export default {
             userLocation: null,
             editingIndex: -1,
             viewMode: 'list', // Modo de vista inicial
-            mapInstances: [], // Array para almacenar las instancias de mapa
             mainMapInstance: null, // Instancia del mapa grande
             editForm: {
                 _id: '',
@@ -71,6 +70,11 @@ export default {
             } catch (error) {
                 console.error('Error al obtener los puntos de acopio:', error);
             }
+        },
+        // Método para actualizar la ubicación del usuario
+        updateLocation(latitude, longitude) {
+            this.userLocation = { lat: latitude, lng: longitude };
+            this.sortPoints(); // Llama a la función de ordenamiento
         },
         initMaps() {
             this.maps.forEach((map, index) => {
@@ -128,10 +132,6 @@ export default {
                 }
             });
         },
-        updateLocation(latitude, longitude) {
-        this.userLocation = { lat: latitude, lng: longitude };
-        this.sortPoints(); // Llama a la función de ordenamiento
-    },
         getUserLocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(position => {
@@ -146,8 +146,7 @@ export default {
             } else {
                 console.error('Geolocalización no soportada por este navegador.');
             }
-        },
-        
+        }
     },
     mounted() {
         this.getUserLocation(); // Obtener la ubicación del usuario al montar el componente
@@ -160,6 +159,17 @@ export default {
     }
 };
 </script>
+
+<style scoped>
+.pointer-events-none {
+    pointer-events: none;
+}
+
+.pointer-events-auto {
+    pointer-events: auto;
+}
+</style>
+
 
 
 
