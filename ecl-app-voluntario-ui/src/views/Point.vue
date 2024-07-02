@@ -109,12 +109,13 @@ export default {
             this.mapInstances = []; // Limpiar el array de instancias de mapa
         },
         sortPoints() {
-            if (this.userLocation && this.maps.length > 0) {
-                this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
-            } else {
-                this.sortedMaps = this.maps; // Si no hay ubicación del usuario, mostrar los puntos sin ordenar
-            }
-        },
+    if (!this.userLocation || this.maps.length === 0) {
+        this.sortedMaps = this.maps; // Si no hay ubicación del usuario o no hay puntos, mostrar los puntos sin ordenar
+    } else {
+        this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
+    }
+},
+
         updateLatLng(newLatLng) {
             this.editForm.latlng = newLatLng;
         },
