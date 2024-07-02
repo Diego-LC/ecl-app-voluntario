@@ -128,6 +128,10 @@ export default {
                 }
             });
         },
+        updateLocation(latitude, longitude) {
+        this.userLocation = { lat: latitude, lng: longitude };
+        this.sortPoints(); // Llama a la función de ordenamiento
+    },
         getUserLocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(position => {
@@ -142,7 +146,8 @@ export default {
             } else {
                 console.error('Geolocalización no soportada por este navegador.');
             }
-        }
+        },
+        
     },
     mounted() {
         this.getUserLocation(); // Obtener la ubicación del usuario al montar el componente
