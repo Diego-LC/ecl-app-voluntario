@@ -71,11 +71,7 @@ export default {
                 console.error('Error al obtener los puntos de acopio:', error);
             }
         },
-        // Método para actualizar la ubicación del usuario
-        updateLocation(latitude, longitude) {
-            this.userLocation = { lat: latitude, lng: longitude };
-            this.sortPoints(); // Llama a la función de ordenamiento
-        },
+        
         initMaps() {
             this.maps.forEach((map, index) => {
                 const mapElement = document.getElementById(`map-${index}`);
@@ -133,20 +129,21 @@ export default {
             });
         },
         getUserLocation() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(position => {
-                    this.userLocation = {
-                        lat: position.coords.latitude,
-                        lng: position.coords.longitude
-                    };
-                    this.sortPoints(); // Llamar a sortPoints cuando se obtenga la ubicación del usuario
-                }, error => {
-                    console.error('Error al obtener la ubicación del usuario:', error);
-                });
-            } else {
-                console.error('Geolocalización no soportada por este navegador.');
-            }
-        }
+    if (navigator.geolocation) {
+        console.log('Geolocalización soportada por este navegador.');
+        navigator.geolocation.getCurrentPosition(position => {
+            const { latitude, longitude } = position.coords;
+            console.log('Ubicación del usuario obtenida:', latitude, longitude);
+            this.userLocation = { lat: latitude, lng: longitude };
+            this.sortPoints(); // Llamar a sortPoints cuando se obtenga la ubicación del usuario
+        }, error => {
+            console.error('Error al obtener la ubicación del usuario:', error);
+        });
+    } else {
+        console.error('Geolocalización no soportada por este navegador.');
+    }
+},
+
     },
     mounted() {
         this.getUserLocation(); // Obtener la ubicación del usuario al montar el componente
