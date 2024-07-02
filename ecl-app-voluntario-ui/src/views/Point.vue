@@ -74,6 +74,7 @@ export default {
             });
         },
 
+
         updateLatLng(newLatLng) {
             this.editForm.latlng = newLatLng;
         }
