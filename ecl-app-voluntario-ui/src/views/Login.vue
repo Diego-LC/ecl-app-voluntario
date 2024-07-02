@@ -56,16 +56,25 @@ export default {
     };
   },
   methods: {
-    login() {
-      // Aquí va la lógica para el inicio de sesión
-      // Ejemplo básico de redirección después de inicio de sesión
-      if (this.email && this.password) {
+  async login() {
+    try {
+      const response = await axios.post('http://200.13.4.195:3000/api/auth/login', {
+        email: this.email,
+        password: this.password
+      });
+      if (response.data.token) {
+        sessionStorage.setItem('user', JSON.stringify(response.data));
         this.$router.push('/home');
       } else {
-        alert('Por favor, complete todos los campos.');
+        alert('Error: ' + response.data.message);
       }
+    } catch (error) {
+      console.error(error);
+      alert('Error de inicio de sesión');
     }
   }
+}
+
 };
 </script>
 
