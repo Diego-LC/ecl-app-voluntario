@@ -67,7 +67,7 @@ export default {
                     L.marker(map.coordinates).addTo(mapInstance)
                         .bindPopup(map.name)
                         .openPopup();
-                    this.mapInstances.push(mapInstance); // Agregar la instancia de mapa al array
+                    this.mapInstances.push(mapInstance);
                 } else {
                     console.error(`Elemento de mapa no encontrado para el índice ${index}`);
                 }
