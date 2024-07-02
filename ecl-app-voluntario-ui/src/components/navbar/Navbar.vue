@@ -63,7 +63,13 @@
 
 <script>
 export default {
-    // Componente Navbar
+    methods: {
+  logout() {
+    sessionStorage.removeItem('user');
+    this.$router.push('/login');
+  }
+}
+
 }
 </script>
 
