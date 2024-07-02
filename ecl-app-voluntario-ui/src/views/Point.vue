@@ -121,11 +121,14 @@ export default {
 
 
 <style scoped>
-.pointer-events-none {
-    pointer-events: none;
+.h-200 {
+    height: 300px;
+    width: 100%;
 }
 
-.pointer-events-auto {
-    pointer-events: auto;
+.z-10 {
+    z-index: 10;
+    /* Ajusta el z-index del mapa para que esté delante */
 }
 </style>
+
