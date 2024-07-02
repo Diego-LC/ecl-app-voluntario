@@ -1,25 +1,31 @@
 <template>
-    <div class="bg-gray-100">
+    <div class="bg-gray-100 min-h-screen">
         <Navbar />
-        <div class="container mx-auto border rounded-lg w-5/6 px-6 py-8 bg-white mt-3">
-            <h1 class="text-3xl font-bold mb-4">Puntos de Acopio</h1>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
-                <div v-for="(map, index) in sortedMaps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
-                    <div :id="'map-' + index" class="w-full h-200 rounded-lg relative z-10" 
-                        :style="{ 'pointer-events': editingIndex !== -1 ? 'none' : 'auto' }">
-                    </div>
-                    <router-link :to="{ name: 'detail-point', params: { id: map._id } }" 
-                        class="btn-primary flex justify-center mt-2 space-x-2" v-if="editingIndex === -1">
-                        Ver punto
-                    </router-link>
+        <div class="container mx-auto border rounded-lg w-full sm:w-5/6 px-4 sm:px-6 py-6 sm:py-8 bg-white mt-3">
+            <h1 class="text-2xl sm:text-3xl font-bold mb-4">Puntos de Acopio</h1>
+            <div class="flex justify-end mb-4">
+                <button @click="setViewMode('list')"
+                    :class="viewMode === 'list' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Lista</button>
+                <button @click="setViewMode('map')"
+                    :class="viewMode === 'map' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Mapa</button>
+            </div>
+            <div v-if="viewMode === 'list'"
+                class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
+                <div v-for="(map, index) in maps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
+                    <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10"
+                        :class="editingIndex !== -1 ? 'pointer-events-none' : 'pointer-events-auto'"></div>
+                    <router-link :to="{ name: 'detail-point', params: { id: map._id } }"
+                        class="btn-primary  mt-2 block text-center" v-if="editingIndex === -1">Ver
+                        punto</router-link>
                     <p class="text-center mt-2">{{ map.name }}</p>
                 </div>
+            </div>
+            <div v-if="viewMode === 'map'" class="w-full h-64 sm:h-96">
+                <div id="main-map" class="w-full h-full"></div>
             </div>
         </div>
     </div>
 </template>
-
-
 
 <script>
 import axios from 'axios';
@@ -39,6 +45,9 @@ export default {
             sortedMaps: [],
             userLocation: null,
             editingIndex: -1,
+            viewMode: 'list', // Modo de vista inicial
+            mapInstances: [], // Array para almacenar las instancias de mapa
+            mainMapInstance: null, // Instancia del mapa grande
             editForm: {
                 _id: '',
                 name: '',
@@ -80,6 +89,25 @@ export default {
                 }
             });
         },
+        initMainMap() {
+            if (this.mainMapInstance) {
+                this.mainMapInstance.remove(); // Destruir el mapa grande previamente creado
+            }
+            this.mainMapInstance = L.map('main-map').setView([-38.74551518488264, -72.60383605957033], 12); // Inicializa con una vista global
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: ''
+            }).addTo(this.mainMapInstance);
+            this.maps.forEach(map => {
+                L.marker(map.coordinates).addTo(this.mainMapInstance)
+                    .bindPopup(map.name);
+            });
+        },
+        destroyMaps() {
+            this.mapInstances.forEach(mapInstance => {
+                mapInstance.remove(); // Destruir cada instancia de mapa
+            });
+            this.mapInstances = []; // Limpiar el array de instancias de mapa
+        },
         sortPoints() {
             if (this.userLocation && this.maps.length > 0) {
                 this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
@@ -89,6 +117,16 @@ export default {
         },
         updateLatLng(newLatLng) {
             this.editForm.latlng = newLatLng;
+        },
+        setViewMode(mode) {
+            this.viewMode = mode;
+            this.$nextTick(() => {
+                if (this.viewMode === 'list') {
+                    this.initMaps();
+                } else if (this.viewMode === 'map') {
+                    this.initMainMap();
+                }
+            });
         },
         getUserLocation() {
             if (navigator.geolocation) {
@@ -121,14 +159,12 @@ export default {
 
 
 <style scoped>
-.h-200 {
-    height: 300px;
-    width: 100%;
+.pointer-events-none {
+    pointer-events: none;
 }
 
-.z-10 {
-    z-index: 10;
-    /* Ajusta el z-index del mapa para que esté delante */
+.pointer-events-auto {
+    pointer-events: auto;
 }
 </style>
 
