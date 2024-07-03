@@ -1,8 +1,8 @@
 <template>
     <Navbar />
-    <div class="help-page bg-white min-h-screen">
-        <div class="container mx-auto p-6  mt-3 rounded-lg">
-            <h1 class="text-3xl font-bold mb-4">Página de Ayuda</h1>
+    <div class="help-page bg-white min-h-screen" style="background-image: url('/fondo1.avif');">
+        <div class="container mx-auto p-6   rounded-lg">
+            <h1 class="text-3xl font-bold mb-4 mt-4">Página de Ayuda</h1>
             <div class="bg-white p-6 rounded-lg shadow-md">
                 <h2 class="text-2xl font-semibold mb-2">Información Importante</h2>
                 <p class="mb-4">

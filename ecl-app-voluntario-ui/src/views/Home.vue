@@ -1,7 +1,7 @@
 <template>
     <div>
         <Navbar />
-        <div class="flex flex-col items-center">
+        <div class="flex flex-col items-center" style="background-image: url('/fondo1.avif');">
             <!-- Carrusel -->
             <div class="w-full max-w-ful mt-4">
                 <div class="relative">

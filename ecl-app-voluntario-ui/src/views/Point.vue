@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-gray-100 min-h-screen overflow-hidden">
+    <div class="bg-gray-100 min-h-screen overflow-hidden" style="background-image: url('/fondo1.avif');">
         <Navbar />
         <div class="container mx-auto border rounded-lg w-full sm:w-5/6 px-4 sm:px-6 py-6 sm:py-8 bg-white mt-3">
             <h1 class="text-2xl sm:text-3xl font-bold mb-4">Puntos de Acopio</h1>
