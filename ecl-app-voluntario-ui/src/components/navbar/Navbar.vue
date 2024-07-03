@@ -90,7 +90,7 @@ export default {
     data() {
         return {
             isMenuOpen: false,
-            usuario: 'usuario' // Aquí deberías obtener el nombre del usuario real
+            usuario: '' // Aquí deberías obtener el nombre del usuario real
         };
     },
     methods: {
@@ -105,7 +105,13 @@ export default {
         logout() {
             sessionStorage.removeItem('user'); // Lógica para cerrar sesión
             this.$router.push('/login');
+        },
+        mounted() {
+        const user = JSON.parse(sessionStorage.getItem('user'));
+        if (user) {
+            this.usuario = user.name; // Establecer el nombre del usuario desde sessionStorage
         }
+    }
     }
 };
 </script>
