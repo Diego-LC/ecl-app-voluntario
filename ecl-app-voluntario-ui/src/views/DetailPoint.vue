@@ -81,7 +81,7 @@ export default {
             mapCenter: [-38.73965, -72.59842],
             mapZoom: 13,
             mapInstance: null,
-            showMap: true // Variable para controlar la visibilidad del mapa
+            showMap: false // Variable para controlar la visibilidad del mapa
         };
     },
     props: ['id'],
