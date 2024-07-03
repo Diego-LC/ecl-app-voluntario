@@ -65,6 +65,7 @@
 <script>
 import axios from 'axios';
 import L from 'leaflet';
+import markerIconUrl from '../assets/marker-icon.png';
 import Navbar from '../components/navbar/Navbar.vue';
 
 export default {
