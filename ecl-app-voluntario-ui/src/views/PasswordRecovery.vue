@@ -47,9 +47,24 @@ export default {
   methods: {
     async recoverPassword() {
       try {
+        // Obtener el puerto actual del frontend
+        const frontendPort = window.location.port;
+
+        // Validar el puerto
+        const validPorts = ['4200', '4201', '4202'];
+        if (!validPorts.includes(frontendPort)) {
+          throw new Error('Invalid frontend port');
+        }
+
+        // Enviar la solicitud con la cabecera personalizada
         const response = await axios.post('http://200.13.4.195:3000/api/auth/forgot-password', {
           email: this.email
+        }, {
+          headers: {
+            'X-Frontend-Port': frontendPort
+          }
         });
+
         alert('Se ha enviado un correo electrónico para restablecer su contraseña.');
         
       } catch (error) {
