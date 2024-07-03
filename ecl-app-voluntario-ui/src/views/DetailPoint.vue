@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-gray-100">
+    <div class="bg-gray-100" style="background-image: url('/fondo1.avif');">
         <Navbar />
         <div class="w-8/12 mx-auto bg-white rounded-lg mt-6">
             <p class="text-3xl font-bold py-4 mx-6">Detalle de punto</p>
@@ -52,11 +52,8 @@
         <div class="w-full bg-gray-200 p-12">
             <h2 class="text-3xl font-bold text-center mb-4">Sección de Información</h2>
             <p class="text-lg text-center">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
-                dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
-                ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-                fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
-                deserunt mollit anim id est laborum.
+                Una plataforma para gestionar puntos de acopio y coordinar voluntarios en situaciones de emergencia. ¡Juntos
+                somos más fuertes!
             </p>
         </div>
     </div>
