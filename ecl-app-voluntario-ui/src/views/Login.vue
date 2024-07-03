@@ -58,14 +58,20 @@ export default {
     };
   },
   methods: {
-  async login() {
+    async login() {
     try {
       const response = await axios.post('http://200.13.4.195:3000/api/auth/login', {
         email: this.email,
         password: this.password
       });
       if (response.data.token) {
-        sessionStorage.setItem('user', JSON.stringify(response.data));
+        // Guardar token, rol y nombre del usuario en sessionStorage
+        const userData = {
+          token: response.data.token,
+          role: response.data.role,
+          name: response.data.name
+        };
+        sessionStorage.setItem('user', JSON.stringify(userData));
         this.$router.push('/home');
       } else {
         alert('Error: ' + response.data.message);
