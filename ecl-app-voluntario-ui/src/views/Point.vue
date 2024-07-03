@@ -13,7 +13,7 @@
             </div>
             <div v-if="viewMode === 'list'"
                 class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
-                <div v-for="(map, index) in maps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
+                <div v-for="(map, index) in sortedMaps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
                     <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10"
                         :class="editingIndex !== -1 ? 'pointer-events-none' : 'pointer-events-auto'"></div>
                     <router-link :to="{ name: 'detail-point', params: { id: map._id } }"
@@ -48,7 +48,6 @@ export default {
             userLocation: null,
             editingIndex: -1,
             viewMode: 'list', // Modo de vista inicial
-            mapInstances: [], // Array para almacenar las instancias de mapa
             mainMapInstance: null, // Instancia del mapa grande
             editForm: {
                 _id: '',
@@ -74,6 +73,7 @@ export default {
                 console.error('Error al obtener los puntos de acopio:', error);
             }
         },
+        
         initMaps() {
             this.maps.forEach((map, index) => {
                 const mapElement = document.getElementById(`map-${index}`);
@@ -111,12 +111,11 @@ export default {
             this.mapInstances = []; // Limpiar el array de instancias de mapa
         },
         sortPoints() {
-            if (this.userLocation && this.maps.length > 0) {
-                this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
-            } else {
-                this.sortedMaps = this.maps; // Si no hay ubicación del usuario, mostrar los puntos sin ordenar
-            }
-        },
+    
+        this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
+    }
+,
+
         updateLatLng(newLatLng) {
             this.editForm.latlng = newLatLng;
         },
@@ -131,20 +130,21 @@ export default {
             });
         },
         getUserLocation() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(position => {
-                    this.userLocation = {
-                        lat: position.coords.latitude,
-                        lng: position.coords.longitude
-                    };
-                    this.sortPoints(); // Llamar a sortPoints cuando se obtenga la ubicación del usuario
-                }, error => {
-                    console.error('Error al obtener la ubicación del usuario:', error);
-                });
-            } else {
-                console.error('Geolocalización no soportada por este navegador.');
-            }
-        }
+    if (navigator.geolocation) {
+        console.log('Geolocalización soportada por este navegador.');
+        navigator.geolocation.getCurrentPosition(position => {
+            const { latitude, longitude } = position.coords;
+            console.log('Ubicación del usuario obtenida:', latitude, longitude);
+            this.userLocation = { lat: latitude, lng: longitude };
+            this.sortPoints(); // Llamar a sortPoints cuando se obtenga la ubicación del usuario
+        }, error => {
+            console.error('Error al obtener la ubicación del usuario:', error);
+        });
+    } else {
+        console.error('Geolocalización no soportada por este navegador.');
+    }
+},
+
     },
     mounted() {
         this.getUserLocation(); // Obtener la ubicación del usuario al montar el componente
@@ -157,8 +157,6 @@ export default {
     }
 };
 </script>
-
-
 
 <style scoped>
 .pointer-events-none {

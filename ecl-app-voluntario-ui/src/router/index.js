@@ -4,6 +4,7 @@ import Donate from '../views/Donate.vue';
 import Home from '../views/Home.vue';
 import Login from '../views/Login.vue';
 import PasswordRecovery from '../views/PasswordRecovery.vue';
+import PasswordReset from '../views/PasswordReset.vue'; 
 import Point from '../views/Point.vue';
 import Register from '../views/Register.vue';
 import AccessDenied from '../views/AccessDenied.vue'; 
@@ -53,6 +54,12 @@ const routes = [
     path: '/password-recovery',
     name: 'password-recovery',
     component: PasswordRecovery
+  },
+  {
+    path: '/reset/:token', // Ruta para restablecer la contraseña con parámetro dinámico ":token"
+    name: 'reset',
+    component: PasswordReset,
+    props: true
   },
   {
     path: '/access-denied',
