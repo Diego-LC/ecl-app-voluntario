@@ -1,9 +1,11 @@
 <template>
-    <div class="bg-gray-100 min-h-screen">
+    <div class="bg-gray-100 min-h-screen  overflow-hidden">
         <Navbar />
         <div class="container mx-auto border rounded-lg w-full sm:w-5/6 px-4 sm:px-6 py-6 sm:py-8 bg-white mt-3">
             <h1 class="text-2xl sm:text-3xl font-bold mb-4">Puntos de Acopio</h1>
+
             <div class="flex justify-end mb-4">
+
                 <button @click="setViewMode('list')"
                     :class="viewMode === 'list' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Lista</button>
                 <button @click="setViewMode('map')"
@@ -165,6 +167,15 @@ export default {
 
 .pointer-events-auto {
     pointer-events: auto;
+}
+
+.bg-cover-fixed {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: -1;
 }
 </style>
 
