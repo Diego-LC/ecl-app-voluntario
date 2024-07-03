@@ -1,11 +1,10 @@
 <template>
-    <div class="bg-gray-100 min-h-screen  overflow-hidden">
+    <div class="bg-gray-100 min-h-screen overflow-hidden">
         <Navbar />
         <div class="container mx-auto border rounded-lg w-full sm:w-5/6 px-4 sm:px-6 py-6 sm:py-8 bg-white mt-3">
             <h1 class="text-2xl sm:text-3xl font-bold mb-4">Puntos de Acopio</h1>
 
             <div class="flex justify-end mb-4">
-
                 <button @click="setViewMode('list')"
                     :class="viewMode === 'list' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Lista</button>
                 <button @click="setViewMode('map')"
@@ -17,7 +16,7 @@
                     <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10"
                         :class="editingIndex !== -1 ? 'pointer-events-none' : 'pointer-events-auto'"></div>
                     <router-link :to="{ name: 'detail-point', params: { id: map._id } }"
-                        class="btn-primary  mt-2 block text-center" v-if="editingIndex === -1">Ver
+                        class="btn-primary mt-2 block text-center" v-if="editingIndex === -1">Ver
                         punto</router-link>
                     <p class="text-center mt-2">{{ map.name }}</p>
                 </div>
@@ -36,6 +35,9 @@ import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
 import { PointsContext } from '../contexts/PointsContext';
 import { SortByProximityStrategy } from '../strategies/SortByProximityStrategy';
+
+// Importa tu icono personalizado
+import markerIconUrl from '../assets/marker-icon.png';
 
 export default {
     components: {
@@ -73,7 +75,7 @@ export default {
                 console.error('Error al obtener los puntos de acopio:', error);
             }
         },
-        
+
         initMaps() {
             this.maps.forEach((map, index) => {
                 const mapElement = document.getElementById(`map-${index}`);
@@ -82,9 +84,17 @@ export default {
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                         attribution: ''
                     }).addTo(mapInstance);
-                    L.marker(map.coordinates).addTo(mapInstance)
+                    const customIcon = L.icon({
+                        iconUrl: markerIconUrl,
+                        iconSize: [23, 32],
+                        iconAnchor: [16, 32],
+                        popupAnchor: [0, -32]
+                    });
+
+                    L.marker(map.coordinates, { icon: customIcon }).addTo(mapInstance)
                         .bindPopup(map.name)
                         .openPopup();
+
                     this.mapInstances.push(mapInstance); // Agregar la instancia de mapa al array
                 } else {
                     console.error(`Elemento de mapa no encontrado para el índice ${index}`);
@@ -111,10 +121,8 @@ export default {
             this.mapInstances = []; // Limpiar el array de instancias de mapa
         },
         sortPoints() {
-    
-        this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
-    }
-,
+            this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
+        },
 
         updateLatLng(newLatLng) {
             this.editForm.latlng = newLatLng;
@@ -130,20 +138,20 @@ export default {
             });
         },
         getUserLocation() {
-    if (navigator.geolocation) {
-        console.log('Geolocalización soportada por este navegador.');
-        navigator.geolocation.getCurrentPosition(position => {
-            const { latitude, longitude } = position.coords;
-            console.log('Ubicación del usuario obtenida:', latitude, longitude);
-            this.userLocation = { lat: latitude, lng: longitude };
-            this.sortPoints(); // Llamar a sortPoints cuando se obtenga la ubicación del usuario
-        }, error => {
-            console.error('Error al obtener la ubicación del usuario:', error);
-        });
-    } else {
-        console.error('Geolocalización no soportada por este navegador.');
-    }
-},
+            if (navigator.geolocation) {
+                console.log('Geolocalización soportada por este navegador.');
+                navigator.geolocation.getCurrentPosition(position => {
+                    const { latitude, longitude } = position.coords;
+                    console.log('Ubicación del usuario obtenida:', latitude, longitude);
+                    this.userLocation = { lat: latitude, lng: longitude };
+                    this.sortPoints(); // Llamar a sortPoints cuando se obtenga la ubicación del usuario
+                }, error => {
+                    console.error('Error al obtener la ubicación del usuario:', error);
+                });
+            } else {
+                console.error('Geolocalización no soportada por este navegador.');
+            }
+        },
 
     },
     mounted() {
@@ -176,4 +184,3 @@ export default {
     z-index: -1;
 }
 </style>
-
