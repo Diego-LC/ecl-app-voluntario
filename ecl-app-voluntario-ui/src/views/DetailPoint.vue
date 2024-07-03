@@ -114,20 +114,22 @@ export default {
                 // Crear una instancia del mapa en this.$refs.map
                 this.mapInstance = L.map(this.$refs.map).setView(this.mapCenter, this.mapZoom);
 
-                // Añadir capa de OpenStreetMap
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     attribution: ''
                 }).addTo(this.mapInstance);
-
-                // Añadir marcador al mapa
-                L.marker(this.mapCenter).addTo(this.mapInstance)
+                const customIcon = L.icon({
+                    iconUrl: markerIconUrl,
+                    iconSize: [22, 32],
+                    iconAnchor: [16, 32],
+                    popupAnchor: [0, -32]
+                });
+                L.marker(this.mapCenter, { icon: customIcon }).addTo(this.mapInstance)
                     .bindPopup('Punto de acopio.')
                     .openPopup();
-
-                // Actualizar tamaño del mapa después de inicializarlo
                 this.handleResize();
             }, 0); // Ajusta el timeout según sea necesario
         },
+
         handleResize() {
             // Recalcular tamaño del mapa cuando se redimensiona la ventana
             if (this.mapInstance) {
