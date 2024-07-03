@@ -110,10 +110,18 @@ export default {
                 attribution: ''
             }).addTo(this.mainMapInstance);
             this.maps.forEach(map => {
-                L.marker(map.coordinates).addTo(this.mainMapInstance)
+                const customIcon = L.icon({
+                    iconUrl: markerIconUrl,
+                    iconSize: [22, 32],
+                    iconAnchor: [16, 32],
+                    popupAnchor: [0, -32]
+                });
+
+                L.marker(map.coordinates, { icon: customIcon }).addTo(this.mainMapInstance)
                     .bindPopup(map.name);
             });
         },
+
         destroyMaps() {
             this.mapInstances.forEach(mapInstance => {
                 mapInstance.remove(); // Destruir cada instancia de mapa
