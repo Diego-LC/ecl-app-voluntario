@@ -75,50 +75,56 @@ export default {
             }
         },
 
+        createMap(elementId, coordinates, zoom) {
+            const mapElement = document.getElementById(elementId);
+            if (mapElement) {
+                return L.map(mapElement).setView(coordinates, zoom);
+            }
+            console.error(`Elemento de mapa no encontrado para el ID ${elementId}`);
+            return null;
+        },
+
+        addTileLayer(mapInstance) {
+            L.tileLayer(TILE_LAYER_URL, { attribution: '' }).addTo(mapInstance);
+        },
+
+        createCustomIcon(iconSize) {
+            return L.icon({
+                iconUrl: CUSTOM_ICON_URL,
+                iconSize: iconSize,
+                iconAnchor: CUSTOM_ICON_ANCHOR,
+                popupAnchor: CUSTOM_POPUP_ANCHOR
+            });
+        },
+
+        addMarkerToMap(mapInstance, coordinates, icon, popupText) {
+            L.marker(coordinates, { icon: icon }).addTo(mapInstance).bindPopup(popupText);
+        },
+
         initMaps() {
             this.maps.forEach((map, index) => {
-                const mapElement = document.getElementById(`map-${index}`);
-                if (mapElement) {
-                    const mapInstance = L.map(mapElement).setView(map.coordinates, DEFAULT_MAP_ZOOM);
-                    L.tileLayer(TILE_LAYER_URL, {
-                        attribution: ''
-                    }).addTo(mapInstance);
-                    const customIcon = L.icon({
-                        iconUrl: CUSTOM_ICON_URL,
-                        iconSize: CUSTOM_ICON_SIZE,
-                        iconAnchor: CUSTOM_ICON_ANCHOR,
-                        popupAnchor: CUSTOM_POPUP_ANCHOR
-                    });
-
-                    L.marker(map.coordinates, { icon: customIcon }).addTo(mapInstance)
-                        .bindPopup(map.name)
-                        .openPopup();
-
-                    this.mapInstances.push(mapInstance); // Agregar la instancia de mapa al array
-                } else {
-                    console.error(`Elemento de mapa no encontrado para el índice ${index}`);
+                const mapInstance = this.createMap(`map-${index}`, map.coordinates, DEFAULT_MAP_ZOOM);
+                if (mapInstance) {
+                    this.addTileLayer(mapInstance);
+                    const customIcon = this.createCustomIcon(CUSTOM_ICON_SIZE);
+                    this.addMarkerToMap(mapInstance, map.coordinates, customIcon, map.name);
+                    this.mapInstances.push(mapInstance);
                 }
             });
         },
+
         initMainMap() {
             if (this.mainMapInstance) {
-                this.mainMapInstance.remove(); // Destruir el mapa grande previamente creado
+                this.mainMapInstance.remove();
             }
-            this.mainMapInstance = L.map('main-map').setView(DEFAULT_CENTER_COORDINATES, MAIN_MAP_ZOOM); // Inicializa con una vista global
-            L.tileLayer(TILE_LAYER_URL, {
-                attribution: ''
-            }).addTo(this.mainMapInstance);
-            this.maps.forEach(map => {
-                const customIcon = L.icon({
-                    iconUrl: CUSTOM_ICON_URL,
-                    iconSize: MAIN_CUSTOM_ICON_SIZE,
-                    iconAnchor: CUSTOM_ICON_ANCHOR,
-                    popupAnchor: CUSTOM_POPUP_ANCHOR
+            this.mainMapInstance = this.createMap('main-map', DEFAULT_CENTER_COORDINATES, MAIN_MAP_ZOOM);
+            if (this.mainMapInstance) {
+                this.addTileLayer(this.mainMapInstance);
+                const customIcon = this.createCustomIcon(MAIN_CUSTOM_ICON_SIZE);
+                this.maps.forEach(map => {
+                    this.addMarkerToMap(this.mainMapInstance, map.coordinates, customIcon, map.name);
                 });
-
-                L.marker(map.coordinates, { icon: customIcon }).addTo(this.mainMapInstance)
-                    .bindPopup(map.name);
-            });
+            }
         },
 
         destroyMaps() {
@@ -127,6 +133,7 @@ export default {
             });
             this.mapInstances = []; // Limpiar el array de instancias de mapa
         },
+
         sortPoints() {
             this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
         },
@@ -134,6 +141,7 @@ export default {
         updateLatLng(newLatLng) {
             this.editForm.latlng = newLatLng;
         },
+
         setViewMode(mode) {
             this.viewMode = mode;
             this.$nextTick(() => {
@@ -144,6 +152,7 @@ export default {
                 }
             });
         },
+
         getUserLocation() {
             if (navigator.geolocation) {
                 console.log('Geolocalización soportada por este navegador.');
@@ -159,7 +168,6 @@ export default {
                 console.error('Geolocalización no soportada por este navegador.');
             }
         },
-
     },
     mounted() {
         this.getUserLocation(); // Obtener la ubicación del usuario al montar el componente
