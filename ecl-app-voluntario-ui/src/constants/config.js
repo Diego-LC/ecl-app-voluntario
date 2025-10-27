@@ -1,0 +1,14 @@
+export const API_BASE_URL = 'http://200.13.4.195:3000';
+export const DEFAULT_CENTER_COORDINATES = [-38.74551518488264, -72.60383605957033];
+export const DEFAULT_MAP_ZOOM = 13;
+export const MAIN_MAP_ZOOM = 12;
+export const TILE_LAYER_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+export const TILE_LAYER_ATTRIBUTION = '';
+export const CUSTOM_ICON_URL = '../assets/marker-icon.png';
+export const CUSTOM_ICON_SIZE = [23, 32];
+export const CUSTOM_ICON_ANCHOR = [16, 32];
+export const CUSTOM_POPUP_ANCHOR = [0, -32];
+export const MAIN_CUSTOM_ICON_SIZE = [22, 32];
+export const EARTH_RADIUS_METERS = 6371e3;
+export const VOLUNTEER_ROLE = 'voluntario';
+export const VALID_FRONTEND_PORTS = ['4200', '4201', '4202'];

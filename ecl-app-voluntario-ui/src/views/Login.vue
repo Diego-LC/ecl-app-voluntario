@@ -49,6 +49,7 @@
 
 <script>
 import axios from 'axios';
+import { API_BASE_URL } from '../constants/config.js';
 
 export default {
   data() {
@@ -60,7 +61,7 @@ export default {
   methods: {
     async login() {
     try {
-      const response = await axios.post('http://200.13.4.195:3000/api/auth/login', {
+      const response = await axios.post(`${API_BASE_URL}/api/auth/login`, {
         email: this.email,
         password: this.password
       });

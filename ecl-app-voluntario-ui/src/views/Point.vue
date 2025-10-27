@@ -35,9 +35,8 @@ import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
 import { PointsContext } from '../contexts/PointsContext';
 import { SortByProximityStrategy } from '../strategies/SortByProximityStrategy';
+import { API_BASE_URL, DEFAULT_CENTER_COORDINATES, DEFAULT_MAP_ZOOM, MAIN_MAP_ZOOM, TILE_LAYER_URL, CUSTOM_ICON_URL, CUSTOM_ICON_SIZE, CUSTOM_ICON_ANCHOR, CUSTOM_POPUP_ANCHOR, MAIN_CUSTOM_ICON_SIZE } from '../constants/config.js';
 
-// Importa tu icono personalizado
-import markerIconUrl from '../assets/marker-icon.png';
 
 export default {
     components: {
@@ -65,7 +64,7 @@ export default {
     methods: {
         async fetchData() {
             try {
-                const response = await axios.get('http://200.13.4.195:3000/api/maps');
+                const response = await axios.get(`${API_BASE_URL}/api/maps`);
                 this.maps = response.data;
                 this.$nextTick(() => {
                     this.initMaps();
@@ -80,15 +79,15 @@ export default {
             this.maps.forEach((map, index) => {
                 const mapElement = document.getElementById(`map-${index}`);
                 if (mapElement) {
-                    const mapInstance = L.map(mapElement).setView(map.coordinates, 13);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    const mapInstance = L.map(mapElement).setView(map.coordinates, DEFAULT_MAP_ZOOM);
+                    L.tileLayer(TILE_LAYER_URL, {
                         attribution: ''
                     }).addTo(mapInstance);
                     const customIcon = L.icon({
-                        iconUrl: markerIconUrl,
-                        iconSize: [23, 32],
-                        iconAnchor: [16, 32],
-                        popupAnchor: [0, -32]
+                        iconUrl: CUSTOM_ICON_URL,
+                        iconSize: CUSTOM_ICON_SIZE,
+                        iconAnchor: CUSTOM_ICON_ANCHOR,
+                        popupAnchor: CUSTOM_POPUP_ANCHOR
                     });
 
                     L.marker(map.coordinates, { icon: customIcon }).addTo(mapInstance)
@@ -105,16 +104,16 @@ export default {
             if (this.mainMapInstance) {
                 this.mainMapInstance.remove(); // Destruir el mapa grande previamente creado
             }
-            this.mainMapInstance = L.map('main-map').setView([-38.74551518488264, -72.60383605957033], 12); // Inicializa con una vista global
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            this.mainMapInstance = L.map('main-map').setView(DEFAULT_CENTER_COORDINATES, MAIN_MAP_ZOOM); // Inicializa con una vista global
+            L.tileLayer(TILE_LAYER_URL, {
                 attribution: ''
             }).addTo(this.mainMapInstance);
             this.maps.forEach(map => {
                 const customIcon = L.icon({
-                    iconUrl: markerIconUrl,
-                    iconSize: [22, 32],
-                    iconAnchor: [16, 32],
-                    popupAnchor: [0, -32]
+                    iconUrl: CUSTOM_ICON_URL,
+                    iconSize: MAIN_CUSTOM_ICON_SIZE,
+                    iconAnchor: CUSTOM_ICON_ANCHOR,
+                    popupAnchor: CUSTOM_POPUP_ANCHOR
                 });
 
                 L.marker(map.coordinates, { icon: customIcon }).addTo(this.mainMapInstance)

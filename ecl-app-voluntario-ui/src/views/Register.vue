@@ -45,6 +45,7 @@
 
 <script>
 import axios from 'axios';
+import { API_BASE_URL, VOLUNTEER_ROLE } from '../constants/config.js';
 
 export default {
   data() {
@@ -57,11 +58,11 @@ export default {
   methods: {
     async register() {
       try {
-        const response = await axios.post('http://200.13.4.195:3000/api/auth/register', {
+        const response = await axios.post(`${API_BASE_URL}/api/auth/register`, {
           name: this.username,
           email: this.email,
           password: this.password,
-          role: 'voluntario' // Aquí defines el rol según tu lógica de negocio
+          role: VOLUNTEER_ROLE // Aquí defines el rol según tu lógica de negocio
         });
 
         console.log('Respuesta del servidor:', response.data);
