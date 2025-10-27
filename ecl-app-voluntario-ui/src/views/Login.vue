@@ -49,13 +49,15 @@
 
 <script>
 import { ApiService } from '../services/ApiService.js';
+import { AuthService } from '../services/AuthService.js';
 
 export default {
   data() {
     return {
       email: '',
       password: '',
-      apiService: new ApiService()
+      apiService: new ApiService(),
+      authService: new AuthService()
     };
   },
   methods: {
@@ -72,7 +74,7 @@ export default {
           role: response.role,
           name: response.name
         };
-        sessionStorage.setItem('user', JSON.stringify(userData));
+        this.authService.saveUser(userData);
         this.$router.push('/home');
       } else {
         alert('Error: ' + response.message);

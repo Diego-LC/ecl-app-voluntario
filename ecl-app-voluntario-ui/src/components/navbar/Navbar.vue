@@ -85,11 +85,14 @@
   </template>
   
   <script>
+  import { AuthService } from '../../services/AuthService.js';
+
   export default {
     data() {
       return {
         isMenuOpen: false,
-        usuario: '' // Inicialmente vacío
+        usuario: '', // Inicialmente vacío
+        authService: new AuthService()
       };
     },
     methods: {
@@ -102,12 +105,12 @@
         }
       },
       logout() {
-        sessionStorage.removeItem('user'); // Lógica para cerrar sesión
+        this.authService.logout(); // Lógica para cerrar sesión
         this.$router.push('/login');
       }
     },
     mounted() {
-      const user = JSON.parse(sessionStorage.getItem('user'));
+      const user = this.authService.getUser();
       if (user) {
         this.usuario = user.name; // Establecer el nombre del usuario desde sessionStorage
       }
