@@ -35,8 +35,8 @@ import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
 import { PointsContext } from '../contexts/PointsContext';
 import { SortByProximityStrategy } from '../strategies/SortByProximityStrategy';
-import { API_BASE_URL, DEFAULT_CENTER_COORDINATES, DEFAULT_MAP_ZOOM, MAIN_MAP_ZOOM, TILE_LAYER_URL, CUSTOM_ICON_URL, CUSTOM_ICON_SIZE, CUSTOM_ICON_ANCHOR, CUSTOM_POPUP_ANCHOR, MAIN_CUSTOM_ICON_SIZE } from '../constants/config.js';
-
+import { API_BASE_URL, DEFAULT_CENTER_COORDINATES, DEFAULT_MAP_ZOOM, MAIN_MAP_ZOOM, CUSTOM_ICON_SIZE, MAIN_CUSTOM_ICON_SIZE } from '../constants/config.js';
+import { MapService } from '../services/MapService.js';
 
 export default {
     components: {
@@ -58,7 +58,8 @@ export default {
                 resources: []
             },
             mapInstances: [], // Array para almacenar las instancias de mapa
-            pointsContext: new PointsContext(new SortByProximityStrategy()) // Contexto con la estrategia de proximidad
+            pointsContext: new PointsContext(new SortByProximityStrategy()), // Contexto con la estrategia de proximidad
+            mapService: new MapService()
         };
     },
     methods: {
@@ -75,39 +76,13 @@ export default {
             }
         },
 
-        createMap(elementId, coordinates, zoom) {
-            const mapElement = document.getElementById(elementId);
-            if (mapElement) {
-                return L.map(mapElement).setView(coordinates, zoom);
-            }
-            console.error(`Elemento de mapa no encontrado para el ID ${elementId}`);
-            return null;
-        },
-
-        addTileLayer(mapInstance) {
-            L.tileLayer(TILE_LAYER_URL, { attribution: '' }).addTo(mapInstance);
-        },
-
-        createCustomIcon(iconSize) {
-            return L.icon({
-                iconUrl: CUSTOM_ICON_URL,
-                iconSize: iconSize,
-                iconAnchor: CUSTOM_ICON_ANCHOR,
-                popupAnchor: CUSTOM_POPUP_ANCHOR
-            });
-        },
-
-        addMarkerToMap(mapInstance, coordinates, icon, popupText) {
-            L.marker(coordinates, { icon: icon }).addTo(mapInstance).bindPopup(popupText);
-        },
-
         initMaps() {
             this.maps.forEach((map, index) => {
-                const mapInstance = this.createMap(`map-${index}`, map.coordinates, DEFAULT_MAP_ZOOM);
+                const mapInstance = this.mapService.createMap(`map-${index}`, map.coordinates, DEFAULT_MAP_ZOOM);
                 if (mapInstance) {
-                    this.addTileLayer(mapInstance);
-                    const customIcon = this.createCustomIcon(CUSTOM_ICON_SIZE);
-                    this.addMarkerToMap(mapInstance, map.coordinates, customIcon, map.name);
+                    this.mapService.addTileLayer(mapInstance);
+                    const customIcon = this.mapService.createCustomIcon(CUSTOM_ICON_SIZE);
+                    this.mapService.addMarkerToMap(mapInstance, map.coordinates, customIcon, map.name);
                     this.mapInstances.push(mapInstance);
                 }
             });
@@ -117,12 +92,12 @@ export default {
             if (this.mainMapInstance) {
                 this.mainMapInstance.remove();
             }
-            this.mainMapInstance = this.createMap('main-map', DEFAULT_CENTER_COORDINATES, MAIN_MAP_ZOOM);
+            this.mainMapInstance = this.mapService.createMap('main-map', DEFAULT_CENTER_COORDINATES, MAIN_MAP_ZOOM);
             if (this.mainMapInstance) {
-                this.addTileLayer(this.mainMapInstance);
-                const customIcon = this.createCustomIcon(MAIN_CUSTOM_ICON_SIZE);
+                this.mapService.addTileLayer(this.mainMapInstance);
+                const customIcon = this.mapService.createCustomIcon(MAIN_CUSTOM_ICON_SIZE);
                 this.maps.forEach(map => {
-                    this.addMarkerToMap(this.mainMapInstance, map.coordinates, customIcon, map.name);
+                    this.mapService.addMarkerToMap(this.mainMapInstance, map.coordinates, customIcon, map.name);
                 });
             }
         },
