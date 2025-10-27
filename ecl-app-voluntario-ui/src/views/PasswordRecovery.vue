@@ -36,13 +36,14 @@
 </template>
 
 <script>
-import axios from 'axios';
-import { API_BASE_URL, VALID_FRONTEND_PORTS } from '../constants/config.js';
+import { VALID_FRONTEND_PORTS } from '../constants/config.js';
+import { ApiService } from '../services/ApiService.js';
 
 export default {
   data() {
     return {
-      email: ''
+      email: '',
+      apiService: new ApiService()
     };
   },
   methods: {
@@ -58,7 +59,7 @@ export default {
         }
 
         // Enviar la solicitud con la cabecera personalizada
-        const response = await axios.post(`${API_BASE_URL}/api/auth/forgot-password`, {
+        await this.apiService.post('/api/auth/forgot-password', {
           email: this.email
         }, {
           headers: {

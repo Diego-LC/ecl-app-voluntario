@@ -44,28 +44,29 @@
 </template>
 
 <script>
-import axios from 'axios';
-import { API_BASE_URL, VOLUNTEER_ROLE } from '../constants/config.js';
+import { VOLUNTEER_ROLE } from '../constants/config.js';
+import { ApiService } from '../services/ApiService.js';
 
 export default {
   data() {
     return {
       username: '',
       email: '',
-      password: ''
+      password: '',
+      apiService: new ApiService()
     };
   },
   methods: {
     async register() {
       try {
-        const response = await axios.post(`${API_BASE_URL}/api/auth/register`, {
+        const response = await this.apiService.post('/api/auth/register', {
           name: this.username,
           email: this.email,
           password: this.password,
           role: VOLUNTEER_ROLE // Aquí defines el rol según tu lógica de negocio
         });
 
-        console.log('Respuesta del servidor:', response.data);
+        console.log('Respuesta del servidor:', response);
         alert('Registro exitoso. Por favor, inicia sesión.');
 
         // Puedes redirigir al usuario a otra página usando Vue Router después del registro exitoso

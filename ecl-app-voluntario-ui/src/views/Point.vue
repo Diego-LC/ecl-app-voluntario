@@ -29,14 +29,14 @@
 </template>
 
 <script>
-import axios from 'axios';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
 import { PointsContext } from '../contexts/PointsContext';
 import { SortByProximityStrategy } from '../strategies/SortByProximityStrategy';
-import { API_BASE_URL, DEFAULT_CENTER_COORDINATES, DEFAULT_MAP_ZOOM, MAIN_MAP_ZOOM, CUSTOM_ICON_SIZE, MAIN_CUSTOM_ICON_SIZE } from '../constants/config.js';
+import { DEFAULT_CENTER_COORDINATES, DEFAULT_MAP_ZOOM, MAIN_MAP_ZOOM, CUSTOM_ICON_SIZE, MAIN_CUSTOM_ICON_SIZE } from '../constants/config.js';
 import { MapService } from '../services/MapService.js';
+import { ApiService } from '../services/ApiService.js';
 
 export default {
     components: {
@@ -59,14 +59,14 @@ export default {
             },
             mapInstances: [], // Array para almacenar las instancias de mapa
             pointsContext: new PointsContext(new SortByProximityStrategy()), // Contexto con la estrategia de proximidad
-            mapService: new MapService()
+            mapService: new MapService(),
+            apiService: new ApiService()
         };
     },
     methods: {
         async fetchData() {
             try {
-                const response = await axios.get(`${API_BASE_URL}/api/maps`);
-                this.maps = response.data;
+                this.maps = await this.apiService.get('/api/maps');
                 this.$nextTick(() => {
                     this.initMaps();
                     this.sortPoints();

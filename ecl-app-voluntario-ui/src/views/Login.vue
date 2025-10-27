@@ -48,34 +48,34 @@
 </template>
 
 <script>
-import axios from 'axios';
-import { API_BASE_URL } from '../constants/config.js';
+import { ApiService } from '../services/ApiService.js';
 
 export default {
   data() {
     return {
       email: '',
-      password: ''
+      password: '',
+      apiService: new ApiService()
     };
   },
   methods: {
     async login() {
     try {
-      const response = await axios.post(`${API_BASE_URL}/api/auth/login`, {
+      const response = await this.apiService.post('/api/auth/login', {
         email: this.email,
         password: this.password
       });
-      if (response.data.token) {
+      if (response.token) {
         // Guardar token, rol y nombre del usuario en sessionStorage
         const userData = {
-          token: response.data.token,
-          role: response.data.role,
-          name: response.data.name
+          token: response.token,
+          role: response.role,
+          name: response.name
         };
         sessionStorage.setItem('user', JSON.stringify(userData));
         this.$router.push('/home');
       } else {
-        alert('Error: ' + response.data.message);
+        alert('Error: ' + response.message);
       }
     } catch (error) {
       console.error(error);
