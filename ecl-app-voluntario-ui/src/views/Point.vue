@@ -34,9 +34,9 @@ import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
 import { PointsContext } from '../contexts/PointsContext';
 import { SortByProximityStrategy } from '../strategies/SortByProximityStrategy';
-import { DEFAULT_CENTER_COORDINATES, DEFAULT_MAP_ZOOM, MAIN_MAP_ZOOM, CUSTOM_ICON_SIZE, MAIN_CUSTOM_ICON_SIZE } from '../constants/config.js';
-import { MapService } from '../services/MapService.js';
+import { MapConfig } from '../config/MapConfig.js';
 import { ApiService } from '../services/ApiService.js';
+import { MapService } from '../services/MapService.js';
 
 export default {
     components: {
@@ -78,10 +78,10 @@ export default {
 
         initMaps() {
             this.maps.forEach((map, index) => {
-                const mapInstance = this.mapService.createMap(`map-${index}`, map.coordinates, DEFAULT_MAP_ZOOM);
+                const mapInstance = this.mapService.createMap(`map-${index}`, map.coordinates, MapConfig.DEFAULT_MAP_ZOOM);
                 if (mapInstance) {
                     this.mapService.addTileLayer(mapInstance);
-                    const customIcon = this.mapService.createCustomIcon(CUSTOM_ICON_SIZE);
+                    const customIcon = this.mapService.createCustomIcon(MapConfig.CUSTOM_ICON_SIZE);
                     this.mapService.addMarkerToMap(mapInstance, map.coordinates, customIcon, map.name);
                     this.mapInstances.push(mapInstance);
                 }
@@ -92,10 +92,10 @@ export default {
             if (this.mainMapInstance) {
                 this.mainMapInstance.remove();
             }
-            this.mainMapInstance = this.mapService.createMap('main-map', DEFAULT_CENTER_COORDINATES, MAIN_MAP_ZOOM);
+            this.mainMapInstance = this.mapService.createMap('main-map', MapConfig.DEFAULT_CENTER_COORDINATES, MapConfig.MAIN_MAP_ZOOM);
             if (this.mainMapInstance) {
                 this.mapService.addTileLayer(this.mainMapInstance);
-                const customIcon = this.mapService.createCustomIcon(MAIN_CUSTOM_ICON_SIZE);
+                const customIcon = this.mapService.createCustomIcon(MapConfig.MAIN_CUSTOM_ICON_SIZE);
                 this.maps.forEach(map => {
                     this.mapService.addMarkerToMap(this.mainMapInstance, map.coordinates, customIcon, map.name);
                 });

@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import { TILE_LAYER_URL, CUSTOM_ICON_URL, CUSTOM_ICON_ANCHOR, CUSTOM_POPUP_ANCHOR } from '../constants/config.js';
+import { MapConfig } from '../config/MapConfig.js';
 
 export class MapService {
   createMap(elementId, coordinates, zoom) {
@@ -12,15 +12,15 @@ export class MapService {
   }
 
   addTileLayer(mapInstance) {
-    L.tileLayer(TILE_LAYER_URL, { attribution: '' }).addTo(mapInstance);
+    L.tileLayer(MapConfig.TILE_LAYER_URL, { attribution: MapConfig.TILE_LAYER_ATTRIBUTION }).addTo(mapInstance);
   }
 
   createCustomIcon(iconSize) {
     return L.icon({
-      iconUrl: CUSTOM_ICON_URL,
+      iconUrl: MapConfig.CUSTOM_ICON_URL,
       iconSize: iconSize,
-      iconAnchor: CUSTOM_ICON_ANCHOR,
-      popupAnchor: CUSTOM_POPUP_ANCHOR
+      iconAnchor: MapConfig.CUSTOM_ICON_ANCHOR,
+      popupAnchor: MapConfig.CUSTOM_POPUP_ANCHOR
     });
   }
 
