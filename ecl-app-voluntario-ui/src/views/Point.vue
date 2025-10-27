@@ -5,9 +5,9 @@
             <h1 class="text-2xl sm:text-3xl font-bold mb-4">Puntos de Acopio</h1>
 
             <div class="flex justify-end mb-4">
-                <button @click="setViewMode('list')"
+                <button @click="setViewMode('list')" aria-label="list-view"
                     :class="viewMode === 'list' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Lista</button>
-                <button @click="setViewMode('map')"
+                <button @click="setViewMode('map')" aria-label="map-view"
                     :class="viewMode === 'map' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Mapa</button>
             </div>
             <div v-if="viewMode === 'list'"
@@ -59,9 +59,13 @@ export default {
             },
             mapInstances: [], // Array para almacenar las instancias de mapa
             pointsContext: new PointsContext(new SortByProximityStrategy()), // Contexto con la estrategia de proximidad
-            mapService: new MapService(),
-            apiService: new ApiService()
+            mapService: null,
+            apiService: null
         };
+    },
+    created() {
+        this.mapService = new MapService();
+        this.apiService = new ApiService();
     },
     methods: {
         async fetchData() {
