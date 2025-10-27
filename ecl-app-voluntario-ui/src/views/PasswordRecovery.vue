@@ -36,14 +36,17 @@
 </template>
 
 <script>
+import { inject } from 'vue';
 import { VALID_FRONTEND_PORTS } from '../constants/config.js';
-import { ApiService } from '../services/ApiService.js';
 
 export default {
+  setup() {
+    const apiService = inject('apiService');
+    return { apiService };
+  },
   data() {
     return {
-      email: '',
-      apiService: new ApiService()
+      email: ''
     };
   },
   methods: {

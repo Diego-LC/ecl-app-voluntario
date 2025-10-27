@@ -48,16 +48,18 @@
 </template>
 
 <script>
-import { ApiService } from '../services/ApiService.js';
-import { AuthService } from '../services/AuthService.js';
+import { inject } from 'vue';
 
 export default {
+  setup() {
+    const apiService = inject('apiService');
+    const authService = inject('authService');
+    return { apiService, authService };
+  },
   data() {
     return {
       email: '',
-      password: '',
-      apiService: new ApiService(),
-      authService: new AuthService()
+      password: ''
     };
   },
   methods: {

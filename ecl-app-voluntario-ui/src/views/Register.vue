@@ -44,16 +44,19 @@
 </template>
 
 <script>
+import { inject } from 'vue';
 import { VOLUNTEER_ROLE } from '../constants/config.js';
-import { ApiService } from '../services/ApiService.js';
 
 export default {
+  setup() {
+    const apiService = inject('apiService');
+    return { apiService };
+  },
   data() {
     return {
       username: '',
       email: '',
-      password: '',
-      apiService: new ApiService()
+      password: ''
     };
   },
   methods: {

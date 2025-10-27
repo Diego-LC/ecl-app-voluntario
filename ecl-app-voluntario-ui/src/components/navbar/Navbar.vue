@@ -85,14 +85,17 @@
   </template>
   
   <script>
-  import { AuthService } from '../../services/AuthService.js';
+  import { inject } from 'vue';
 
   export default {
+    setup() {
+      const authService = inject('authService');
+      return { authService };
+    },
     data() {
       return {
         isMenuOpen: false,
-        usuario: '', // Inicialmente vacío
-        authService: new AuthService()
+        usuario: '' // Inicialmente vacío
       };
     },
     methods: {

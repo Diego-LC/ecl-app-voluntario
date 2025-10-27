@@ -35,12 +35,16 @@ import Navbar from '../components/navbar/Navbar.vue';
 import { PointsContext } from '../contexts/PointsContext';
 import { SortByProximityStrategy } from '../strategies/SortByProximityStrategy';
 import { MapConfig } from '../config/MapConfig.js';
-import { ApiService } from '../services/ApiService.js';
-import { MapService } from '../services/MapService.js';
+import { inject } from 'vue';
 
 export default {
     components: {
         Navbar,
+    },
+    setup() {
+        const apiService = inject('apiService');
+        const mapService = inject('mapService');
+        return { apiService, mapService };
     },
     data() {
         return {
@@ -59,13 +63,7 @@ export default {
             },
             mapInstances: [], // Array para almacenar las instancias de mapa
             pointsContext: new PointsContext(new SortByProximityStrategy()), // Contexto con la estrategia de proximidad
-            mapService: null,
-            apiService: null
         };
-    },
-    created() {
-        this.mapService = new MapService();
-        this.apiService = new ApiService();
     },
     methods: {
         async fetchData() {
@@ -73,7 +71,6 @@ export default {
                 this.maps = await this.apiService.get('/api/maps');
                 this.$nextTick(() => {
                     this.initMaps();
-                    this.sortPoints();
                 });
             } catch (error) {
                 console.error('Error al obtener los puntos de acopio:', error);
@@ -152,11 +149,6 @@ export default {
         this.getUserLocation(); // Obtener la ubicación del usuario al montar el componente
         this.fetchData(); // Obtener los puntos de acopio
     },
-    watch: {
-        maps() {
-            this.sortPoints(); // Volver a ordenar los puntos si cambian
-        }
-    }
 };
 </script>
 
