@@ -69,20 +69,18 @@ export default {
         email: this.email,
         password: this.password
       });
-      if (response.token) {
-        // Guardar token, rol y nombre del usuario en sessionStorage
+      if (response.data && response.data.token) {
         const userData = {
-          token: response.token,
-          role: response.role,
-          name: response.name
+          token: response.data.token,
+          role: response.data.role,
+          name: response.data.name
         };
         this.authService.saveUser(userData);
         this.$router.push('/home');
       } else {
-        alert('Error: ' + response.message);
+        alert('Error: ' + (response.message || 'Respuesta inválida de la API'));
       }
     } catch (error) {
-      console.error(error);
       alert('Error de inicio de sesión');
     }
   }
