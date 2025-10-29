@@ -1,11 +1,12 @@
 import L from 'leaflet';
 import { MapConfig } from '../config/MapConfig.js';
+import markerIconUrl from '../assets/marker-icon.png';
 
 export class MapService {
   createMap(elementId, coordinates, zoom) {
     const mapElement = document.getElementById(elementId);
     if (mapElement) {
-      return L.map(mapElement).setView(coordinates, zoom);
+      return L.map(elementId).setView(coordinates, zoom);
     }
     console.error(`Map element not found for ID ${elementId}`);
     return null;
@@ -17,7 +18,7 @@ export class MapService {
 
   createCustomIcon(iconSize) {
     return L.icon({
-      iconUrl: MapConfig.CUSTOM_ICON_URL,
+      iconUrl: markerIconUrl,
       iconSize: iconSize,
       iconAnchor: MapConfig.CUSTOM_ICON_ANCHOR,
       popupAnchor: MapConfig.CUSTOM_POPUP_ANCHOR

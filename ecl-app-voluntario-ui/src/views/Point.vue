@@ -56,20 +56,27 @@ export default {
             mainMapInstance: null,
             mapInstances: [],
             pointsContext: new PointsContext(new SortByProximityStrategy()),
+            mapsLoaded: false,
+            locationAcquired: false,
         };
     },
     methods: {
         async fetchData() {
             try {
                 this.maps = await this.apiService.get('/api/maps');
-                this.sortPoints(); // Llama a ordenar después de obtener los datos
+                this.mapsLoaded = true;
+                this.tryInitialize();
             } catch (error) {
                 console.error('Error al obtener los puntos de acopio:', error);
             }
         },
+        tryInitialize() {
+            if (this.mapsLoaded && this.locationAcquired) {
+                this.sortPoints();
+            }
+        },
         sortPoints() {
             this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
-            // Una vez ordenado, si estamos en vista de lista, inicializa los mapas
             if (this.viewMode === 'list') {
                 this.$nextTick(() => {
                     this.initMaps();
@@ -77,7 +84,7 @@ export default {
             }
         },
         initMaps() {
-            this.destroyMaps(); // Limpia mapas anteriores
+            this.destroyMaps();
             this.sortedMaps.forEach((map, index) => {
                 const mapInstance = this.mapService.createMap(`map-${index}`, map.coordinates, MapConfig.DEFAULT_MAP_ZOOM);
                 if (mapInstance) {
@@ -119,14 +126,17 @@ export default {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(position => {
                     this.userLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
-                    this.sortPoints(); // Re-ordena cuando se obtiene la ubicación
+                    this.locationAcquired = true;
+                    this.tryInitialize();
                 }, () => {
                     console.error('Error al obtener la ubicación del usuario.');
-                    this.sortPoints(); // Ordena igualmente aunque no haya ubicación
+                    this.locationAcquired = true; // Still resolve to not block the flow
+                    this.tryInitialize();
                 });
             } else {
                 console.error('Geolocalización no soportada.');
-                this.sortPoints(); // Ordena igualmente si no hay soporte
+                this.locationAcquired = true; // Still resolve to not block the flow
+                this.tryInitialize();
             }
         },
     },
