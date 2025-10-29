@@ -60,15 +60,20 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { inject } from 'vue';
 import L from 'leaflet';
 import markerIconUrl from '../assets/marker-icon.png';
 import Navbar from '../components/navbar/Navbar.vue';
+import { API_BASE_URL } from '../constants/config.js';
 
 export default {
     name: 'Gallery',
     components: {
         Navbar
+    },
+    setup() {
+        const apiService = inject('apiService');
+        return { apiService };
     },
     data() {
         return {
@@ -93,19 +98,18 @@ export default {
         window.removeEventListener('resize', this.handleResize);
     },
     methods: {
-        fetchPointDetails() {
-            axios.get(`http://200.13.4.195:3000/api/maps/${this.id}`)
-                .then(response => {
-                    const { name, description, coordinates, image } = response.data;
-                    this.title = name;
-                    this.description = description;
-                    this.mapCenter = coordinates;
-                    this.bigImage = image; // Asignar la URL de la imagen del servidor
-                    this.initMap();
-                })
-                .catch(error => {
-                    console.error('Error fetching point details:', error);
-                });
+        async fetchPointDetails() {
+            try {
+                const response = await this.apiService.get(`/api/maps/${this.id}`);
+                const { name, description, coordinates, image } = response;
+                this.title = name;
+                this.description = description;
+                this.mapCenter = coordinates;
+                this.bigImage = image; // Asignar la URL de la imagen del servidor
+                this.initMap();
+            } catch (error) {
+                console.error('Error fetching point details:', error);
+            }
         },
         initMap() {
             setTimeout(() => {
@@ -143,7 +147,7 @@ export default {
             }
         },
         getImageUrl(filename) {
-            return `http://200.13.4.195:3000/uploads/${filename}`; // Construir la URL completa de la imagen
+            return `${API_BASE_URL}/uploads/${filename}`; // Construir la URL completa de la imagen
         }
     }
 };

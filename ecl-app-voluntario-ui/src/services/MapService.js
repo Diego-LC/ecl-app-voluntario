@@ -25,6 +25,6 @@ export class MapService {
   }
 
   addMarkerToMap(mapInstance, coordinates, icon, popupText) {
-    L.marker(coordinates, { icon: icon }).addTo(mapInstance).bindPopup(popupText);
+    L.marker(coordinates, { icon: icon }).addTo(mapInstance).bindPopup(popupText).openPopup();
   }
 }

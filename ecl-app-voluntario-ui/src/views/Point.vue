@@ -10,7 +10,7 @@
                 <button @click="setViewMode('map')" aria-label="map-view"
                     :class="viewMode === 'map' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Mapa</button>
             </div>
-            <div v-if="viewMode === 'list'"
+            <div v-if="viewMode === 'list' && sortedMaps.length > 0"
                 class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
                 <div v-for="(map, index) in sortedMaps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
                     <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10"
@@ -52,33 +52,33 @@ export default {
             sortedMaps: [],
             userLocation: null,
             editingIndex: -1,
-            viewMode: 'list', // Modo de vista inicial
-            mainMapInstance: null, // Instancia del mapa grande
-            editForm: {
-                _id: '',
-                name: '',
-                description: '',
-                latlng: [],
-                resources: []
-            },
-            mapInstances: [], // Array para almacenar las instancias de mapa
-            pointsContext: new PointsContext(new SortByProximityStrategy()), // Contexto con la estrategia de proximidad
+            viewMode: 'list',
+            mainMapInstance: null,
+            mapInstances: [],
+            pointsContext: new PointsContext(new SortByProximityStrategy()),
         };
     },
     methods: {
         async fetchData() {
             try {
                 this.maps = await this.apiService.get('/api/maps');
-                this.$nextTick(() => {
-                    this.initMaps();
-                });
+                this.sortPoints(); // Llama a ordenar después de obtener los datos
             } catch (error) {
                 console.error('Error al obtener los puntos de acopio:', error);
             }
         },
-
+        sortPoints() {
+            this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
+            // Una vez ordenado, si estamos en vista de lista, inicializa los mapas
+            if (this.viewMode === 'list') {
+                this.$nextTick(() => {
+                    this.initMaps();
+                });
+            }
+        },
         initMaps() {
-            this.maps.forEach((map, index) => {
+            this.destroyMaps(); // Limpia mapas anteriores
+            this.sortedMaps.forEach((map, index) => {
                 const mapInstance = this.mapService.createMap(`map-${index}`, map.coordinates, MapConfig.DEFAULT_MAP_ZOOM);
                 if (mapInstance) {
                     this.mapService.addTileLayer(mapInstance);
@@ -88,7 +88,6 @@ export default {
                 }
             });
         },
-
         initMainMap() {
             if (this.mainMapInstance) {
                 this.mainMapInstance.remove();
@@ -102,22 +101,10 @@ export default {
                 });
             }
         },
-
         destroyMaps() {
-            this.mapInstances.forEach(mapInstance => {
-                mapInstance.remove(); // Destruir cada instancia de mapa
-            });
-            this.mapInstances = []; // Limpiar el array de instancias de mapa
+            this.mapInstances.forEach(instance => instance && instance.remove());
+            this.mapInstances = [];
         },
-
-        sortPoints() {
-            this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
-        },
-
-        updateLatLng(newLatLng) {
-            this.editForm.latlng = newLatLng;
-        },
-
         setViewMode(mode) {
             this.viewMode = mode;
             this.$nextTick(() => {
@@ -128,26 +115,24 @@ export default {
                 }
             });
         },
-
         getUserLocation() {
             if (navigator.geolocation) {
-                console.log('Geolocalización soportada por este navegador.');
                 navigator.geolocation.getCurrentPosition(position => {
-                    const { latitude, longitude } = position.coords;
-                    console.log('Ubicación del usuario obtenida:', latitude, longitude);
-                    this.userLocation = { lat: latitude, lng: longitude };
-                    this.sortPoints(); // Llamar a sortPoints cuando se obtenga la ubicación del usuario
-                }, error => {
-                    console.error('Error al obtener la ubicación del usuario:', error);
+                    this.userLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
+                    this.sortPoints(); // Re-ordena cuando se obtiene la ubicación
+                }, () => {
+                    console.error('Error al obtener la ubicación del usuario.');
+                    this.sortPoints(); // Ordena igualmente aunque no haya ubicación
                 });
             } else {
-                console.error('Geolocalización no soportada por este navegador.');
+                console.error('Geolocalización no soportada.');
+                this.sortPoints(); // Ordena igualmente si no hay soporte
             }
         },
     },
     mounted() {
-        this.getUserLocation(); // Obtener la ubicación del usuario al montar el componente
-        this.fetchData(); // Obtener los puntos de acopio
+        this.getUserLocation();
+        this.fetchData();
     },
 };
 </script>
