@@ -29,7 +29,6 @@
 </template>
 
 <script>
-import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
 import { PointsContext } from '../contexts/PointsContext';
@@ -85,7 +84,7 @@ export default {
         },
         initMaps() {
             this.destroyMaps();
-            this.sortedMaps.forEach((map, index) => {
+            for (const [index, map] of this.sortedMaps.entries()) {
                 const mapInstance = this.mapService.createMap(`map-${index}`, map.coordinates, MapConfig.DEFAULT_MAP_ZOOM);
                 if (mapInstance) {
                     this.mapService.addTileLayer(mapInstance);
@@ -93,7 +92,7 @@ export default {
                     this.mapService.addMarkerToMap(mapInstance, map.coordinates, customIcon, map.name);
                     this.mapInstances.push(mapInstance);
                 }
-            });
+            }
         },
         initMainMap() {
             if (this.mainMapInstance) {
@@ -103,13 +102,17 @@ export default {
             if (this.mainMapInstance) {
                 this.mapService.addTileLayer(this.mainMapInstance);
                 const customIcon = this.mapService.createCustomIcon(MapConfig.MAIN_CUSTOM_ICON_SIZE);
-                this.maps.forEach(map => {
+                for (const map of this.maps) {
                     this.mapService.addMarkerToMap(this.mainMapInstance, map.coordinates, customIcon, map.name);
-                });
+                }
             }
         },
         destroyMaps() {
-            this.mapInstances.forEach(instance => instance && instance.remove());
+            for (const instance of this.mapInstances) {
+                if (instance) {
+                    instance.remove();
+                }
+            }
             this.mapInstances = [];
         },
         setViewMode(mode) {

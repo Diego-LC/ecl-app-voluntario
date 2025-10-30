@@ -17,6 +17,9 @@
           <p class="mt-2 text-sm text-center text-gray-600">Bienvenido de nuevo, por favor ingresa tus credenciales.</p>
         </div>
         <form @submit.prevent="login" class="space-y-6">
+          <div v-if="loginError" class="p-4 mb-4 text-sm text-red-700 bg-red-100 rounded-lg" role="alert">
+            {{ loginError }}
+          </div>
           <div>
             <label for="email" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
             <input v-model="email" id="email" name="email" type="email" autocomplete="email" required
@@ -59,32 +62,41 @@ export default {
   data() {
     return {
       email: '',
-      password: ''
+      password: '',
+      loginError: null // Agregado para manejar errores de UI
     };
   },
   methods: {
     async login() {
-    try {
-      const response = await this.apiService.post('/api/auth/login', {
-        email: this.email,
-        password: this.password
-      });
-      if (response.data && response.data.token) {
-        const userData = {
-          token: response.data.token,
-          role: response.data.role,
-          name: response.data.name
-        };
-        this.authService.saveUser(userData);
-        this.$router.push('/home');
-      } else {
-        alert('Error: ' + (response.message || 'Respuesta inválida de la API'));
+      this.loginError = null; // Limpiar errores previos
+      try {
+        const response = await this.apiService.post('/api/auth/login', {
+          email: this.email,
+          password: this.password
+        });
+
+        if (response.data && response.data.token) {
+          const userData = {
+            token: response.data.token,
+            role: response.data.role,
+            name: response.data.name
+          };
+          this.authService.saveUser(userData);
+          this.$router.push('/home');
+        } else {
+          // Esto maneja respuestas exitosas pero inesperadas de la API
+          this.loginError = response.message || 'Respuesta inválida del servidor.';
+        }
+      } catch (error) {
+        console.error('Error durante el inicio de sesión:', error); // Log para desarrolladores
+        if (error.response && error.response.status === 401) {
+          this.loginError = 'Credenciales incorrectas. Por favor, verifique su correo y contraseña.';
+        } else {
+          this.loginError = 'No se pudo conectar con el servidor. Por favor, intente más tarde.';
+        }
       }
-    } catch (error) {
-      alert('Error de inicio de sesión');
     }
   }
-}
 
 };
 </script>
