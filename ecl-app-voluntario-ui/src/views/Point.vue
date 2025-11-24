@@ -5,12 +5,12 @@
             <h1 class="text-2xl sm:text-3xl font-bold mb-4">Puntos de Acopio</h1>
 
             <div class="flex justify-end mb-4">
-                <button @click="setViewMode('list')"
+                <button @click="setViewMode('list')" aria-label="list-view"
                     :class="viewMode === 'list' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Lista</button>
-                <button @click="setViewMode('map')"
+                <button @click="setViewMode('map')" aria-label="map-view"
                     :class="viewMode === 'map' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Mapa</button>
             </div>
-            <div v-if="viewMode === 'list'"
+            <div v-if="viewMode === 'list' && sortedMaps.length > 0"
                 class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
                 <div v-for="(map, index) in sortedMaps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
                     <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10"
@@ -29,19 +29,21 @@
 </template>
 
 <script>
-import axios from 'axios';
-import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
 import { PointsContext } from '../contexts/PointsContext';
 import { SortByProximityStrategy } from '../strategies/SortByProximityStrategy';
-
-// Importa tu icono personalizado
-import markerIconUrl from '../assets/marker-icon.png';
+import { MapConfig } from '../config/MapConfig.js';
+import { inject } from 'vue';
 
 export default {
     components: {
         Navbar,
+    },
+    setup() {
+        const apiService = inject('apiService');
+        const mapService = inject('mapService');
+        return { apiService, mapService };
     },
     data() {
         return {
@@ -49,91 +51,69 @@ export default {
             sortedMaps: [],
             userLocation: null,
             editingIndex: -1,
-            viewMode: 'list', // Modo de vista inicial
-            mainMapInstance: null, // Instancia del mapa grande
-            editForm: {
-                _id: '',
-                name: '',
-                description: '',
-                latlng: [],
-                resources: []
-            },
-            mapInstances: [], // Array para almacenar las instancias de mapa
-            pointsContext: new PointsContext(new SortByProximityStrategy()) // Contexto con la estrategia de proximidad
+            viewMode: 'list',
+            mainMapInstance: null,
+            mapInstances: [],
+            pointsContext: new PointsContext(new SortByProximityStrategy()),
+            mapsLoaded: false,
+            locationAcquired: false,
         };
     },
     methods: {
         async fetchData() {
             try {
-                const response = await axios.get('http://200.13.4.195:3000/api/maps');
-                this.maps = response.data;
-                this.$nextTick(() => {
-                    this.initMaps();
-                    this.sortPoints();
-                });
+                this.maps = await this.apiService.get('/api/maps');
+                this.mapsLoaded = true;
+                this.tryInitialize();
             } catch (error) {
                 console.error('Error al obtener los puntos de acopio:', error);
             }
         },
-
-        initMaps() {
-            this.maps.forEach((map, index) => {
-                const mapElement = document.getElementById(`map-${index}`);
-                if (mapElement) {
-                    const mapInstance = L.map(mapElement).setView(map.coordinates, 13);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        attribution: ''
-                    }).addTo(mapInstance);
-                    const customIcon = L.icon({
-                        iconUrl: markerIconUrl,
-                        iconSize: [23, 32],
-                        iconAnchor: [16, 32],
-                        popupAnchor: [0, -32]
-                    });
-
-                    L.marker(map.coordinates, { icon: customIcon }).addTo(mapInstance)
-                        .bindPopup(map.name)
-                        .openPopup();
-
-                    this.mapInstances.push(mapInstance); // Agregar la instancia de mapa al array
-                } else {
-                    console.error(`Elemento de mapa no encontrado para el índice ${index}`);
-                }
-            });
-        },
-        initMainMap() {
-            if (this.mainMapInstance) {
-                this.mainMapInstance.remove(); // Destruir el mapa grande previamente creado
+        tryInitialize() {
+            if (this.mapsLoaded && this.locationAcquired) {
+                this.sortPoints();
             }
-            this.mainMapInstance = L.map('main-map').setView([-38.74551518488264, -72.60383605957033], 12); // Inicializa con una vista global
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: ''
-            }).addTo(this.mainMapInstance);
-            this.maps.forEach(map => {
-                const customIcon = L.icon({
-                    iconUrl: markerIconUrl,
-                    iconSize: [22, 32],
-                    iconAnchor: [16, 32],
-                    popupAnchor: [0, -32]
-                });
-
-                L.marker(map.coordinates, { icon: customIcon }).addTo(this.mainMapInstance)
-                    .bindPopup(map.name);
-            });
-        },
-
-        destroyMaps() {
-            this.mapInstances.forEach(mapInstance => {
-                mapInstance.remove(); // Destruir cada instancia de mapa
-            });
-            this.mapInstances = []; // Limpiar el array de instancias de mapa
         },
         sortPoints() {
             this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
+            if (this.viewMode === 'list') {
+                this.$nextTick(() => {
+                    this.initMaps();
+                });
+            }
         },
-
-        updateLatLng(newLatLng) {
-            this.editForm.latlng = newLatLng;
+        initMaps() {
+            this.destroyMaps();
+            for (const [index, map] of this.sortedMaps.entries()) {
+                const mapInstance = this.mapService.createMap(`map-${index}`, map.coordinates, MapConfig.DEFAULT_MAP_ZOOM);
+                if (mapInstance) {
+                    this.mapService.addTileLayer(mapInstance);
+                    const customIcon = this.mapService.createCustomIcon(MapConfig.CUSTOM_ICON_SIZE);
+                    this.mapService.addMarkerToMap(mapInstance, map.coordinates, customIcon, map.name);
+                    this.mapInstances.push(mapInstance);
+                }
+            }
+        },
+        initMainMap() {
+            if (this.mainMapInstance) {
+                this.mainMapInstance.remove();
+            }
+            this.mainMapInstance = this.mapService.createMap('main-map', MapConfig.DEFAULT_CENTER_COORDINATES, MapConfig.MAIN_MAP_ZOOM);
+            if (this.mainMapInstance) {
+                this.mapService.addTileLayer(this.mainMapInstance);
+                const customIcon = this.mapService.createCustomIcon(MapConfig.MAIN_CUSTOM_ICON_SIZE);
+                for (const map of this.maps) {
+                    this.mapService.addMarkerToMap(this.mainMapInstance, map.coordinates, customIcon, map.name);
+                }
+            }
+        },
+        destroyMaps() {
+            for (const instance of this.mapInstances) {
+                if (instance) {
+                    instance.remove();
+                }
+            }
+            this.mapInstances = [];
         },
         setViewMode(mode) {
             this.viewMode = mode;
@@ -147,30 +127,26 @@ export default {
         },
         getUserLocation() {
             if (navigator.geolocation) {
-                console.log('Geolocalización soportada por este navegador.');
                 navigator.geolocation.getCurrentPosition(position => {
-                    const { latitude, longitude } = position.coords;
-                    console.log('Ubicación del usuario obtenida:', latitude, longitude);
-                    this.userLocation = { lat: latitude, lng: longitude };
-                    this.sortPoints(); // Llamar a sortPoints cuando se obtenga la ubicación del usuario
-                }, error => {
-                    console.error('Error al obtener la ubicación del usuario:', error);
+                    this.userLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
+                    this.locationAcquired = true;
+                    this.tryInitialize();
+                }, () => {
+                    console.error('Error al obtener la ubicación del usuario.');
+                    this.locationAcquired = true; // Still resolve to not block the flow
+                    this.tryInitialize();
                 });
             } else {
-                console.error('Geolocalización no soportada por este navegador.');
+                console.error('Geolocalización no soportada.');
+                this.locationAcquired = true; // Still resolve to not block the flow
+                this.tryInitialize();
             }
         },
-
     },
     mounted() {
-        this.getUserLocation(); // Obtener la ubicación del usuario al montar el componente
-        this.fetchData(); // Obtener los puntos de acopio
+        this.getUserLocation();
+        this.fetchData();
     },
-    watch: {
-        maps() {
-            this.sortPoints(); // Volver a ordenar los puntos si cambian
-        }
-    }
 };
 </script>
 

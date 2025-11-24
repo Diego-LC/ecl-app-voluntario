@@ -1,4 +1,5 @@
 import { SortStrategy } from './SortStrategy';
+import { MapConfig } from '../config/MapConfig.js';
 
 export class SortByProximityStrategy extends SortStrategy {
   sortPoints(userLocation, points) {
@@ -17,7 +18,7 @@ export class SortByProximityStrategy extends SortStrategy {
   }
 
   calculateDistance(location1, location2) {
-    const R = 6371e3; // Radio de la Tierra en metros
+    const R = MapConfig.EARTH_RADIUS_METERS; // Radio de la Tierra en metros
     const lat1 = location1.lat * Math.PI / 180;
     const lat2 = location2.lat * Math.PI / 180;
     const deltaLat = (location2.lat - location1.lat) * Math.PI / 180;
