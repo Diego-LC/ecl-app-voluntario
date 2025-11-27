@@ -2,6 +2,17 @@ import { mount } from '@vue/test-utils';
 import Point from '../views/Point.vue';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { MapConfig } from '../config/MapConfig.js';
+import logger from '../utils/logger.js';
+
+// Mock logger
+vi.mock('../utils/logger.js', () => ({
+  default: {
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+  },
+}));
 
 // Mock de los servicios y APIs globales
 describe('Point.vue', () => {
@@ -49,7 +60,6 @@ describe('Point.vue', () => {
       }),
     };
     vi.stubGlobal('navigator', { geolocation: mockGeolocation });
-    vi.spyOn(console, 'error').mockImplementation(() => {}); // Suprimir console.error en las pruebas
   });
 
   afterEach(() => {
@@ -60,14 +70,14 @@ describe('Point.vue', () => {
     apiService.get.mockRejectedValue(new Error('API Error'));
     const wrapper = mountComponent();
     await wrapper.vm.$nextTick();
-    expect(console.error).toHaveBeenCalledWith('Error al obtener los puntos de acopio:', expect.any(Error));
+    expect(logger.error).toHaveBeenCalledWith('Error al obtener los puntos de acopio:', expect.any(Error));
   });
 
   it('maneja el caso en que la geolocalización no es soportada', async () => {
     vi.stubGlobal('navigator', { geolocation: undefined }); // Simular navegador sin geolocalización
     const wrapper = mountComponent();
     await wrapper.vm.$nextTick();
-    expect(console.error).toHaveBeenCalledWith('Geolocalización no soportada.');
+    expect(logger.error).toHaveBeenCalledWith('Geolocalización no soportada.');
     expect(wrapper.vm.locationAcquired).toBe(true); // El flujo debe continuar
   });
 
@@ -77,7 +87,7 @@ describe('Point.vue', () => {
     });
     const wrapper = mountComponent();
     await wrapper.vm.$nextTick();
-    expect(console.error).toHaveBeenCalledWith('Error al obtener la ubicación del usuario.');
+    expect(logger.error).toHaveBeenCalledWith('Error al obtener la ubicación del usuario.');
     expect(wrapper.vm.locationAcquired).toBe(true); // El flujo debe continuar
   });
 
