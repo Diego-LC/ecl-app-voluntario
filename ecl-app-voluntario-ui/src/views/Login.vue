@@ -52,6 +52,7 @@
 
 <script>
 import { inject } from 'vue';
+import logger from '../utils/logger.js';
 
 export default {
   setup() {
@@ -88,7 +89,7 @@ export default {
           this.loginError = response.message || 'Respuesta inválida del servidor.';
         }
       } catch (error) {
-        console.error('Error durante el inicio de sesión:', error); // Log para desarrolladores
+        logger.error('Error durante el inicio de sesión:', error); // Log para desarrolladores
         if (error.response && error.response.status === 401) {
           this.loginError = 'Credenciales incorrectas. Por favor, verifique su correo y contraseña.';
         } else {

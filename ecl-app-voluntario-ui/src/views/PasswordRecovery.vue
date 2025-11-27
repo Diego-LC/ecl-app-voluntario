@@ -38,6 +38,8 @@
 <script>
 import { inject } from 'vue';
 import { VALID_FRONTEND_PORTS } from '../constants/config.js';
+import logger from '../utils/logger.js';
+import { API_BASE_URL } from '../constants/config.js';
 
 export default {
   setup() {
@@ -62,7 +64,7 @@ export default {
         }
 
         // Enviar la solicitud con la cabecera personalizada
-        await this.apiService.post('/api/auth/forgot-password', {
+        await this.apiService.post(`${API_BASE_URL}/api/auth/forgot-password`, {
           email: this.email
         }, {
           headers: {
@@ -73,7 +75,7 @@ export default {
         alert('Se ha enviado un correo electrónico para restablecer su contraseña.');
         
       } catch (error) {
-        console.error(error);
+        logger.error(error);
         alert('Error al intentar recuperar la contraseña.');
       }
     }
