@@ -98,9 +98,9 @@ describe('Login.vue', () => {
   });
 
   it('debe mostrar un error de credenciales incorrectas (401)', async () => {
-    // Simular un error 401 de la API
+    // Simular un error 401 de la API con mensaje específico
     const error = new Error('Unauthorized');
-    error.response = { status: 401 };
+    error.response = { status: 401, data: { message: 'Invalid credentials' } };
     mockApiService.post.mockRejectedValue(error);
 
     const wrapper = mountComponent();
@@ -113,11 +113,10 @@ describe('Login.vue', () => {
     // Esperar a que el DOM se actualice
     await wrapper.vm.$nextTick();
 
-    // Verificar que se llama a showNotification con el mensaje correcto
-    expect(notificationUtils.showNotification).toHaveBeenCalledWith(
-      'Credenciales incorrectas. Por favor, verifique su correo y contraseña.',
-      'error'
-    );
+    // Verificar que se muestra la alerta de error
+    const alert = wrapper.find('[role="alert"]');
+    expect(alert.exists()).toBe(true);
+    expect(alert.text()).toContain('Correo electrónico o contraseña incorrectos.');
 
     // Verificar que no se redirigió ni se guardaron datos
     expect(mockRouter.push).not.toHaveBeenCalled();
@@ -137,11 +136,10 @@ describe('Login.vue', () => {
     // Esperar a que el DOM se actualice
     await wrapper.vm.$nextTick();
 
-    // Verificar que se llama a showNotification con el mensaje correcto
-    expect(notificationUtils.showNotification).toHaveBeenCalledWith(
-      'No se pudo conectar con el servidor. Por favor, intente más tarde.',
-      'error'
-    );
+    // Verificar que se muestra la alerta de error
+    const alert = wrapper.find('[role="alert"]');
+    expect(alert.exists()).toBe(true);
+    expect(alert.text()).toContain('No se pudo conectar con el servidor. Por favor, intente más tarde.');
   });
 
   it('debe mostrar un error si la respuesta de la API es exitosa pero inválida', async () => {
@@ -157,11 +155,10 @@ describe('Login.vue', () => {
     // Esperar a que el DOM se actualice
     await wrapper.vm.$nextTick();
 
-    // Verificar que se llama a showNotification con el mensaje correcto
-    expect(notificationUtils.showNotification).toHaveBeenCalledWith(
-      'Respuesta inválida del servidor.',
-      'error'
-    );
+    // Verificar que se muestra la alerta de error
+    const alert = wrapper.find('[role="alert"]');
+    expect(alert.exists()).toBe(true);
+    expect(alert.text()).toContain('Respuesta inválida del servidor.');
 
     // Verificar que no se redirigió
     expect(mockRouter.push).not.toHaveBeenCalled();

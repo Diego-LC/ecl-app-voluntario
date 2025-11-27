@@ -19,6 +19,11 @@
             <p class="mt-2 text-sm text-center text-gray-600">Bienvenido de nuevo, por favor ingresa tus credenciales.</p>
           </div>
           <form @submit.prevent="login" class="space-y-6">
+            <!-- Error Alert -->
+            <div v-if="errorMessage" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+              <span class="block sm:inline">{{ errorMessage }}</span>
+            </div>
+
             <div>
               <label for="email" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
               <input v-model="email" id="email" name="email" type="email" autocomplete="email" required
@@ -68,11 +73,13 @@ export default {
   data() {
     return {
       email: '',
-      password: ''
+      password: '',
+      errorMessage: ''
     };
   },
   methods: {
     async login() {
+      this.errorMessage = ''; // Clear previous errors
       try {
         const response = await this.apiService.post('/api/auth/login', {
           email: this.email,
@@ -88,14 +95,21 @@ export default {
           this.authService.saveUser(userData);
           this.$router.push('/home');
         } else {
-          showNotification(response.message || 'Respuesta inválida del servidor.', 'error');
+           this.errorMessage = 'Respuesta inválida del servidor.';
         }
       } catch (error) {
         logger.error('Error durante el inicio de sesión:', error);
-        if (error.response && error.response.status === 401) {
-          showNotification('Credenciales incorrectas. Por favor, verifique su correo y contraseña.', 'error');
+        if (error.response) {
+            const message = error.response.data?.message || '';
+            if (message === 'Invalid credentials') {
+                this.errorMessage = 'Correo electrónico o contraseña incorrectos.';
+            } else if (message === 'User not found') {
+                this.errorMessage = 'El usuario no existe.';
+            } else {
+                this.errorMessage = 'Ocurrió un error al iniciar sesión. Inténtalo de nuevo.';
+            }
         } else {
-          showNotification('No se pudo conectar con el servidor. Por favor, intente más tarde.', 'error');
+          this.errorMessage = 'No se pudo conectar con el servidor. Por favor, intente más tarde.';
         }
       }
     }
