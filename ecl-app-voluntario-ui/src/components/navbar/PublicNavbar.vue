@@ -18,7 +18,7 @@
                 <a href="/creador/" class="text-white hover:bg-customBlue-lighter px-3 py-2 rounded-md text-sm font-medium transition-colors">
                     Creador
                 </a>
-                <a href="/" class="text-white hover:bg-customBlue-lighter px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                <a href="/" class="text-white bg-customBlue-lighter hover:bg-customBlue-lighter px-3 py-2 rounded-md text-sm font-medium transition-colors">
                     Voluntario
                 </a>
             </div>
@@ -38,7 +38,7 @@
             <a href="/creador/" class="block text-white hover:bg-customBlue-lighter px-3 py-2 rounded-md text-2xl font-medium mb-4 transition-colors">
                 Creador
             </a>
-            <a href="/" class="block text-white hover:bg-customBlue-lighter px-3 py-2 rounded-md text-2xl font-medium transition-colors">
+            <a href="/" class="block text-white bg-customBlue-lighter hover:bg-customBlue-lighter px-3 py-2 rounded-md text-2xl font-medium transition-colors">
                 Voluntario
             </a>
         </div>
