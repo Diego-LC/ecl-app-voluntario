@@ -1,0 +1,156 @@
+
+import { describe, it, expect, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import Login from '../views/Login.vue';
+
+// Mock del router para simular la navegación
+const mockRouter = {
+  push: vi.fn(),
+};
+
+// Mock de los servicios que el componente inyecta
+const mockApiService = {
+  post: vi.fn(),
+};
+
+const mockAuthService = {
+  saveUser: vi.fn(),
+};
+
+// Función para montar el componente con los mocks
+const mountComponent = () => {
+  return mount(Login, {
+    global: {
+      mocks: {
+        $router: mockRouter,
+      },
+      provide: {
+        apiService: mockApiService,
+        authService: mockAuthService,
+      },
+    },
+  });
+};
+
+describe('Login.vue', () => {
+  // Limpiar mocks después de cada prueba
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('debe renderizar el formulario de inicio de sesión', () => {
+    const wrapper = mountComponent();
+    expect(wrapper.find('h2').text()).toBe('Iniciar Sesión');
+    expect(wrapper.find('form').exists()).toBe(true);
+  });
+
+  it('debe permitir al usuario rellenar el formulario', async () => {
+    const wrapper = mountComponent();
+    await wrapper.find('input[name="email"]').setValue('test@example.com');
+    await wrapper.find('input[name="password"]').setValue('password123');
+
+    expect(wrapper.vm.email).toBe('test@example.com');
+    expect(wrapper.vm.password).toBe('password123');
+  });
+
+  it('debe gestionar un inicio de sesión exitoso', async () => {
+    // Simular una respuesta exitosa de la API
+    const mockResponse = {
+      data: {
+        token: 'fake-token',
+        role: 'user',
+        name: 'Test User',
+      },
+    };
+    mockApiService.post.mockResolvedValue(mockResponse);
+
+    const wrapper = mountComponent();
+
+    // Rellenar y enviar el formulario
+    await wrapper.find('input[name="email"]').setValue('test@example.com');
+    await wrapper.find('input[name="password"]').setValue('password123');
+    await wrapper.find('form').trigger('submit.prevent');
+
+    // Verificar que se llamó a la API con los datos correctos
+    expect(mockApiService.post).toHaveBeenCalledWith('/api/auth/login', {
+      email: 'test@example.com',
+      password: 'password123',
+    });
+
+    // Verificar que se guardaron los datos del usuario
+    expect(mockAuthService.saveUser).toHaveBeenCalledWith(mockResponse.data);
+
+    // Verificar que se redirigió a la página de inicio
+    expect(mockRouter.push).toHaveBeenCalledWith('/home');
+    
+    // Verificar que no se muestra ningún mensaje de error
+    expect(wrapper.find('.error-message').exists()).toBe(false);
+  });
+
+  it('debe mostrar un error de credenciales incorrectas (401)', async () => {
+    // Simular un error 401 de la API
+    const error = new Error('Unauthorized');
+    error.response = { status: 401 };
+    mockApiService.post.mockRejectedValue(error);
+
+    const wrapper = mountComponent();
+
+    // Rellenar y enviar el formulario
+    await wrapper.find('input[name="email"]').setValue('wrong@example.com');
+    await wrapper.find('input[name="password"]').setValue('wrongpassword');
+    await wrapper.find('form').trigger('submit.prevent');
+
+    // Esperar a que el DOM se actualice
+    await wrapper.vm.$nextTick();
+
+    // Verificar que se muestra el mensaje de error correcto
+    const errorDiv = wrapper.find('.p-4.mb-4.text-sm.text-red-700');
+    expect(errorDiv.exists()).toBe(true);
+    expect(errorDiv.text()).toContain('Credenciales incorrectas');
+
+    // Verificar que no se redirigió ni se guardaron datos
+    expect(mockRouter.push).not.toHaveBeenCalled();
+    expect(mockAuthService.saveUser).not.toHaveBeenCalled();
+  });
+
+  it('debe mostrar un error genérico si falla el servidor', async () => {
+    // Simular un error genérico de la API (sin status 401)
+    const error = new Error('Network Error');
+    mockApiService.post.mockRejectedValue(error);
+
+    const wrapper = mountComponent();
+
+    // Rellenar y enviar el formulario
+    await wrapper.find('form').trigger('submit.prevent');
+
+    // Esperar a que el DOM se actualice
+    await wrapper.vm.$nextTick();
+
+    // Verificar que se muestra el mensaje de error genérico
+    const errorDiv = wrapper.find('.p-4.mb-4.text-sm.text-red-700');
+    expect(errorDiv.exists()).toBe(true);
+    expect(errorDiv.text()).toContain('No se pudo conectar con el servidor');
+  });
+
+  it('debe mostrar un error si la respuesta de la API es exitosa pero inválida', async () => {
+    // Simular una respuesta 200 OK pero sin el token esperado
+    const mockResponse = { data: { message: 'Formato incorrecto' } };
+    mockApiService.post.mockResolvedValue(mockResponse);
+
+    const wrapper = mountComponent();
+
+    // Rellenar y enviar el formulario
+    await wrapper.find('form').trigger('submit.prevent');
+
+    // Esperar a que el DOM se actualice
+    await wrapper.vm.$nextTick();
+
+    // Verificar que se muestra el mensaje de error apropiado
+    const errorDiv = wrapper.find('.p-4.mb-4.text-sm.text-red-700');
+    expect(errorDiv.exists()).toBe(true);
+    expect(errorDiv.text()).toContain('Respuesta inválida del servidor.');
+
+    // Verificar que no se redirigió
+    expect(mockRouter.push).not.toHaveBeenCalled();
+  });
+});
