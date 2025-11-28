@@ -81,14 +81,14 @@ export default {
                 this.mapsLoaded = true;
                 this.tryInitialize();
             } catch (error) {
-                console.error('Error al obtener los puntos de acopio:', error);
+                logger.error('Error al obtener los puntos de acopio:', error);
                 if (error.response) {
-                    console.error('Detalles del error:', error.response.data);
-                    console.error('Status:', error.response.status);
+                    logger.error('Detalles del error:', error.response.data);
+                    logger.error('Status:', error.response.status);
                 } else if (error.request) {
-                    console.error('No se recibió respuesta del servidor (posible error de red/CORS).');
+                    logger.error('No se recibió respuesta del servidor (posible error de red/CORS).');
                 } else {
-                    console.error('Error de configuración:', error.message);
+                    logger.error('Error de configuración:', error.message);
                 }
             }
         },
