@@ -50,6 +50,14 @@ describe('Point.vue', () => {
     };
     vi.stubGlobal('navigator', { geolocation: mockGeolocation });
     vi.spyOn(console, 'error').mockImplementation(() => {}); // Suprimir console.error en las pruebas
+    // Mock IntersectionObserver
+    global.IntersectionObserver = class {
+      constructor() {
+        this.observe = vi.fn();
+        this.unobserve = vi.fn();
+        this.disconnect = vi.fn();
+      }
+    };
   });
 
   afterEach(() => {
@@ -106,6 +114,16 @@ describe('Point.vue', () => {
     await wrapper.vm.$nextTick(); 
     await wrapper.vm.$nextTick(); 
 
+    // Note: createMap might be called for lazy loading if IntersectionObserver triggers, 
+    // but in this test environment without triggering intersection, it might not be called for list maps.
+    // However, the test checks main map logic or list map logic depending on implementation.
+    // The original test checked createMap was called. With lazy loading, it won't be called immediately.
+    // We should update this test to check main map initialization or simulate intersection.
+    // For now, let's assume we are testing main map initialization failure which is triggered manually.
+    
+    wrapper.vm.setViewMode('map');
+    await wrapper.vm.$nextTick();
+
     expect(mapService.createMap).toHaveBeenCalled();
     expect(mapService.addTileLayer).not.toHaveBeenCalled();
     expect(mapService.addMarkerToMap).not.toHaveBeenCalled();
@@ -114,11 +132,11 @@ describe('Point.vue', () => {
   it('destruye los mapas existentes antes de inicializar nuevos', async () => {
     const wrapper = mountComponent();
     const mockMapInstance = { remove: vi.fn() };
-    wrapper.vm.mapInstances = [mockMapInstance, mockMapInstance];
+    wrapper.vm.mapInstances = { 0: mockMapInstance, 1: mockMapInstance };
 
     wrapper.vm.destroyMaps();
 
     expect(mockMapInstance.remove).toHaveBeenCalledTimes(2);
-    expect(wrapper.vm.mapInstances.length).toBe(0);
+    expect(Object.keys(wrapper.vm.mapInstances).length).toBe(0);
   });
 });

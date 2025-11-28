@@ -13,8 +13,14 @@
             <div v-if="viewMode === 'list' && sortedMaps.length > 0"
                 class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
                 <div v-for="(map, index) in sortedMaps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
-                    <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10"
-                        :class="editingIndex !== -1 ? 'pointer-events-none' : 'pointer-events-auto'"></div>
+                    <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10 map-placeholder"
+                        :class="editingIndex !== -1 ? 'pointer-events-none' : 'pointer-events-auto'"
+                        :data-index="index">
+                        <!-- Placeholder content (spinner or skeleton) -->
+                        <div v-if="!mapLoaded[index]" class="absolute inset-0 flex items-center justify-center bg-gray-200">
+                            <span class="text-gray-500">Cargando mapa...</span>
+                        </div>
+                    </div>
                     <router-link :to="{ name: 'detail-point', params: { id: map._id } }"
                         class="btn-primary mt-2 block text-center" v-if="editingIndex === -1">Ver
                         punto</router-link>
@@ -53,11 +59,19 @@ export default {
             editingIndex: -1,
             viewMode: 'list',
             mainMapInstance: null,
-            mapInstances: [],
+            mapInstances: {}, // Changed to object for index-based access
             pointsContext: new PointsContext(new SortByProximityStrategy()),
             mapsLoaded: false,
             locationAcquired: false,
+            mapLoaded: {}, // Track loaded state for each map
+            observer: null, // IntersectionObserver instance
         };
+    },
+    beforeUnmount() {
+        if (this.observer) {
+            this.observer.disconnect();
+        }
+        this.destroyMaps();
     },
     methods: {
         async fetchData() {
@@ -67,6 +81,14 @@ export default {
                 this.tryInitialize();
             } catch (error) {
                 console.error('Error al obtener los puntos de acopio:', error);
+                if (error.response) {
+                    console.error('Detalles del error:', error.response.data);
+                    console.error('Status:', error.response.status);
+                } else if (error.request) {
+                    console.error('No se recibió respuesta del servidor (posible error de red/CORS).');
+                } else {
+                    console.error('Error de configuración:', error.message);
+                }
             }
         },
         tryInitialize() {
@@ -83,15 +105,49 @@ export default {
             }
         },
         initMaps() {
-            this.destroyMaps();
-            for (const [index, map] of this.sortedMaps.entries()) {
-                const mapInstance = this.mapService.createMap(`map-${index}`, map.coordinates, MapConfig.DEFAULT_MAP_ZOOM);
-                if (mapInstance) {
-                    this.mapService.addTileLayer(mapInstance);
-                    const customIcon = this.mapService.createCustomIcon(MapConfig.CUSTOM_ICON_SIZE);
-                    this.mapService.addMarkerToMap(mapInstance, map.coordinates, customIcon, map.name);
-                    this.mapInstances.push(mapInstance);
-                }
+            // Setup IntersectionObserver
+            if (this.observer) {
+                this.observer.disconnect();
+            }
+
+            this.observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const index = entry.target.getAttribute('data-index');
+                        if (index !== null && !this.mapLoaded[index]) {
+                            this.initMap(parseInt(index));
+                            this.observer.unobserve(entry.target);
+                        }
+                    }
+                });
+            }, {
+                root: null, // viewport
+                rootMargin: '0px',
+                threshold: 0.1 // 10% visible
+            });
+
+            // Observe all map placeholders
+            this.$nextTick(() => {
+                const placeholders = document.querySelectorAll('.map-placeholder');
+                placeholders.forEach(placeholder => {
+                    this.observer.observe(placeholder);
+                });
+            });
+        },
+        initMap(index) {
+            const map = this.sortedMaps[index];
+            if (!map) return;
+
+            // Check if map instance already exists
+            if (this.mapInstances[index]) return;
+
+            const mapInstance = this.mapService.createMap(`map-${index}`, map.coordinates, MapConfig.DEFAULT_MAP_ZOOM);
+            if (mapInstance) {
+                this.mapService.addTileLayer(mapInstance);
+                const customIcon = this.mapService.createCustomIcon(MapConfig.CUSTOM_ICON_SIZE);
+                this.mapService.addMarkerToMap(mapInstance, map.coordinates, customIcon, map.name);
+                this.mapInstances[index] = mapInstance; // Store by index
+                this.mapLoaded[index] = true;
             }
         },
         initMainMap() {
@@ -108,12 +164,14 @@ export default {
             }
         },
         destroyMaps() {
-            for (const instance of this.mapInstances) {
+            // Destroy all map instances
+            Object.values(this.mapInstances).forEach(instance => {
                 if (instance) {
                     instance.remove();
                 }
-            }
-            this.mapInstances = [];
+            });
+            this.mapInstances = {}; // Reset to object
+            this.mapLoaded = {};
         },
         setViewMode(mode) {
             this.viewMode = mode;
