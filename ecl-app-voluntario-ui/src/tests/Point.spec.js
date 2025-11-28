@@ -19,7 +19,7 @@ describe('Point.vue', () => {
   let apiService;
   let mapService;
   let authService;
-  let mockGeolocation;
+
 
   // Función para montar el componente con una configuración limpia
   const mountComponent = () => {
@@ -53,13 +53,6 @@ describe('Point.vue', () => {
       getUser: vi.fn(() => ({ name: 'Test User' })),
     };
 
-    // Mockear la geolocalización por defecto con una posición exitosa
-    mockGeolocation = {
-      getCurrentPosition: vi.fn((success) => {
-        success({ coords: { latitude: 10, longitude: 20 } });
-      }),
-    };
-    vi.stubGlobal('navigator', { geolocation: mockGeolocation });
     vi.spyOn(console, 'error').mockImplementation(() => {}); // Suprimir console.error en las pruebas
     // Mock IntersectionObserver
     global.IntersectionObserver = class {
@@ -82,22 +75,31 @@ describe('Point.vue', () => {
     expect(logger.error).toHaveBeenCalledWith('Error al obtener los puntos de acopio:', expect.any(Error));
   });
 
-  it('maneja el caso en que la geolocalización no es soportada', async () => {
-    vi.stubGlobal('navigator', { geolocation: undefined }); // Simular navegador sin geolocalización
+  it('filtra los puntos por comuna seleccionada', async () => {
+    const maps = [
+      { _id: '1', coordinates: [1, 2], name: 'Punto Temuco', description: 'En Temuco' },
+      { _id: '2', coordinates: [3, 4], name: 'Punto PLC', description: 'En Padre Las Casas' }
+    ];
+    apiService.get.mockResolvedValue(maps);
     const wrapper = mountComponent();
-    await wrapper.vm.$nextTick();
-    expect(logger.error).toHaveBeenCalledWith('Geolocalización no soportada.');
-    expect(wrapper.vm.locationAcquired).toBe(true); // El flujo debe continuar
-  });
+    await wrapper.vm.$nextTick(); // Wait for fetch
 
-  it('maneja el caso en que el usuario deniega la geolocalización', async () => {
-    mockGeolocation.getCurrentPosition.mockImplementation((success, error) => {
-      error(new Error('Permission denied'));
-    });
-    const wrapper = mountComponent();
-    await wrapper.vm.$nextTick();
-    expect(logger.error).toHaveBeenCalledWith('Error al obtener la ubicación del usuario.');
-    expect(wrapper.vm.locationAcquired).toBe(true); // El flujo debe continuar
+    // Initial state: all maps
+    expect(wrapper.vm.filteredMaps.length).toBe(2);
+
+    // Filter by Temuco
+    wrapper.vm.selectedComuna = 'Temuco';
+    expect(wrapper.vm.filteredMaps.length).toBe(1);
+    expect(wrapper.vm.filteredMaps[0].name).toBe('Punto Temuco');
+
+    // Filter by Padre Las Casas
+    wrapper.vm.selectedComuna = 'Padre Las Casas';
+    expect(wrapper.vm.filteredMaps.length).toBe(1);
+    expect(wrapper.vm.filteredMaps[0].name).toBe('Punto PLC');
+
+    // Reset filter
+    wrapper.vm.selectedComuna = '';
+    expect(wrapper.vm.filteredMaps.length).toBe(2);
   });
 
   it('cambia a la vista de mapa e inicializa el mapa principal', async () => {
