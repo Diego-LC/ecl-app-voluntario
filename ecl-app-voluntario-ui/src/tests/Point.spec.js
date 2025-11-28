@@ -75,31 +75,29 @@ describe('Point.vue', () => {
     expect(logger.error).toHaveBeenCalledWith('Error al obtener los puntos de acopio:', expect.any(Error));
   });
 
-  it('filtra los puntos por comuna seleccionada', async () => {
-    const maps = [
-      { _id: '1', coordinates: [1, 2], name: 'Punto Temuco', description: 'En Temuco' },
-      { _id: '2', coordinates: [3, 4], name: 'Punto PLC', description: 'En Padre Las Casas' }
-    ];
+
+
+
+
+  it('reinicializa los mapas al cambiar de vista de mapa a lista', async () => {
+    const maps = [{ _id: '1', coordinates: [1, 2], name: 'Map 1' }];
     apiService.get.mockResolvedValue(maps);
     const wrapper = mountComponent();
-    await wrapper.vm.$nextTick(); // Wait for fetch
+    await wrapper.vm.$nextTick();
+    
+    // Switch to Map view
+    wrapper.vm.setViewMode('map');
+    await wrapper.vm.$nextTick();
+    
+    // Spy on destroyMaps
+    const destroySpy = vi.spyOn(wrapper.vm, 'destroyMaps');
 
-    // Initial state: all maps
-    expect(wrapper.vm.filteredMaps.length).toBe(2);
+    // Switch back to List view
+    wrapper.vm.setViewMode('list');
+    await wrapper.vm.$nextTick();
 
-    // Filter by Temuco
-    wrapper.vm.selectedComuna = 'Temuco';
-    expect(wrapper.vm.filteredMaps.length).toBe(1);
-    expect(wrapper.vm.filteredMaps[0].name).toBe('Punto Temuco');
-
-    // Filter by Padre Las Casas
-    wrapper.vm.selectedComuna = 'Padre Las Casas';
-    expect(wrapper.vm.filteredMaps.length).toBe(1);
-    expect(wrapper.vm.filteredMaps[0].name).toBe('Punto PLC');
-
-    // Reset filter
-    wrapper.vm.selectedComuna = '';
-    expect(wrapper.vm.filteredMaps.length).toBe(2);
+    expect(destroySpy).toHaveBeenCalled();
+    expect(wrapper.vm.viewMode).toBe('list');
   });
 
   it('cambia a la vista de mapa e inicializa el mapa principal', async () => {

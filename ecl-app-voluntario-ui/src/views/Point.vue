@@ -4,24 +4,15 @@
         <div class="container mx-auto border rounded-lg w-full sm:w-5/6 px-4 sm:px-6 py-6 sm:py-8 bg-white mt-3">
             <h1 class="text-2xl sm:text-3xl font-bold mb-4">Puntos de Acopio</h1>
 
-            <div class="flex justify-between items-center mb-4">
-                <div class="flex items-center">
-                    <label for="comuna-select" class="mr-2 font-semibold">Filtrar por comuna:</label>
-                    <select id="comuna-select" v-model="selectedComuna" class="border rounded px-2 py-1">
-                        <option value="">Todas</option>
-                        <option v-for="comuna in comunas" :key="comuna" :value="comuna">{{ comuna }}</option>
-                    </select>
-                </div>
-                <div>
-                    <button @click="setViewMode('list')" aria-label="list-view"
-                        :class="viewMode === 'list' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Lista</button>
-                    <button @click="setViewMode('map')" aria-label="map-view"
-                        :class="viewMode === 'map' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Mapa</button>
-                </div>
+            <div class="flex justify-end mb-4">
+                <button @click="setViewMode('list')" aria-label="list-view"
+                    :class="viewMode === 'list' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Lista</button>
+                <button @click="setViewMode('map')" aria-label="map-view"
+                    :class="viewMode === 'map' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Mapa</button>
             </div>
-            <div v-if="viewMode === 'list' && filteredMaps.length > 0"
+            <div v-if="viewMode === 'list' && maps.length > 0"
                 class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
-                <div v-for="(map, index) in filteredMaps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
+                <div v-for="(map, index) in maps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
                     <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10 map-placeholder"
                         :class="editingIndex !== -1 ? 'pointer-events-none' : 'pointer-events-auto'"
                         :data-index="index">
@@ -65,8 +56,6 @@ export default {
             maps: [],
             // sortedMaps: [], // Removed sortedMaps
             // userLocation: null, // Removed userLocation
-            selectedComuna: '',
-            comunas: ['Temuco', 'Padre Las Casas'],
             editingIndex: -1,
             viewMode: 'list',
             mainMapInstance: null,
@@ -78,18 +67,7 @@ export default {
             observer: null, // IntersectionObserver instance
         };
     },
-    computed: {
-        filteredMaps() {
-            if (!this.selectedComuna) {
-                return this.maps;
-            }
-            const term = this.selectedComuna.toLowerCase();
-            return this.maps.filter(map => 
-                (map.name && map.name.toLowerCase().includes(term)) ||
-                (map.description && map.description.toLowerCase().includes(term))
-            );
-        }
-    },
+
     beforeUnmount() {
         if (this.observer) {
             this.observer.disconnect();
@@ -162,7 +140,7 @@ export default {
             });
         },
         initMap(index) {
-            const map = this.filteredMaps[index];
+            const map = this.maps[index];
             if (!map) return;
 
             // Check if map instance already exists
@@ -201,6 +179,7 @@ export default {
             this.mapLoaded = {};
         },
         setViewMode(mode) {
+            this.destroyMaps();
             this.viewMode = mode;
             this.initListOrMap();
         },
