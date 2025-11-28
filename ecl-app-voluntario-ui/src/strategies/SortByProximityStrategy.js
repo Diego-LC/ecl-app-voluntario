@@ -4,6 +4,11 @@ import logger from '../utils/logger.js';
 
 export class SortByProximityStrategy extends SortStrategy {
   sortPoints(userLocation, points) {
+    if (!userLocation) {
+      console.warn('Ubicación del usuario no disponible. Retornando puntos sin ordenar por proximidad.');
+      return points;
+    }
+
     return points.sort((a, b) => {
       const coordinatesA = { lat: a.coordinates[0], lng: a.coordinates[1] };
       const coordinatesB = { lat: b.coordinates[0], lng: b.coordinates[1] };
@@ -11,8 +16,8 @@ export class SortByProximityStrategy extends SortStrategy {
       const distanceA = this.calculateDistance(userLocation, coordinatesA);
       const distanceB = this.calculateDistance(userLocation, coordinatesB);
 
-      logger.debug(`Distancia de ${a.name}: ${distanceA} metros`);
-      logger.debug(`Distancia de ${b.name}: ${distanceB} metros`);
+      // console.log(`Distancia de ${a.name}: ${distanceA} metros`);
+      // console.log(`Distancia de ${b.name}: ${distanceB} metros`);
 
       return distanceA - distanceB;
     });
