@@ -35,6 +35,7 @@ import { PointsContext } from '../contexts/PointsContext';
 import { SortByProximityStrategy } from '../strategies/SortByProximityStrategy';
 import { MapConfig } from '../config/MapConfig.js';
 import { inject } from 'vue';
+import logger from '../utils/logger.js';
 
 export default {
     components: {
@@ -66,7 +67,7 @@ export default {
                 this.mapsLoaded = true;
                 this.tryInitialize();
             } catch (error) {
-                console.error('Error al obtener los puntos de acopio:', error);
+                logger.error('Error al obtener los puntos de acopio:', error);
             }
         },
         tryInitialize() {
@@ -132,12 +133,12 @@ export default {
                     this.locationAcquired = true;
                     this.tryInitialize();
                 }, () => {
-                    console.error('Error al obtener la ubicación del usuario.');
+                    logger.error('Error al obtener la ubicación del usuario.');
                     this.locationAcquired = true; // Still resolve to not block the flow
                     this.tryInitialize();
                 });
             } else {
-                console.error('Geolocalización no soportada.');
+                logger.error('Geolocalización no soportada.');
                 this.locationAcquired = true; // Still resolve to not block the flow
                 this.tryInitialize();
             }
