@@ -10,9 +10,9 @@
                 <button @click="setViewMode('map')" aria-label="map-view"
                     :class="viewMode === 'map' ? 'bg-blue-500 text-white px-4 py-2 ml-2 rounded' : 'bg-blue-300 text-white px-4 py-2 ml-2 rounded'">Mapa</button>
             </div>
-            <div v-if="viewMode === 'list' && sortedMaps.length > 0"
+            <div v-if="viewMode === 'list' && maps.length > 0"
                 class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
-                <div v-for="(map, index) in sortedMaps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
+                <div v-for="(map, index) in maps" :key="index" class="rounded-lg overflow-hidden shadow-md relative">
                     <div :id="'map-' + index" class="w-full h-52 sm:h-64 rounded-lg relative z-10 map-placeholder"
                         :class="editingIndex !== -1 ? 'pointer-events-none' : 'pointer-events-auto'"
                         :data-index="index">
@@ -38,7 +38,6 @@
 import 'leaflet/dist/leaflet.css';
 import Navbar from '../components/navbar/Navbar.vue';
 import { PointsContext } from '../contexts/PointsContext';
-import { SortByProximityStrategy } from '../strategies/SortByProximityStrategy';
 import { MapConfig } from '../config/MapConfig.js';
 import { inject } from 'vue';
 import logger from '../utils/logger.js';
@@ -55,19 +54,20 @@ export default {
     data() {
         return {
             maps: [],
-            sortedMaps: [],
-            userLocation: null,
+            // sortedMaps: [], // Removed sortedMaps
+            // userLocation: null, // Removed userLocation
             editingIndex: -1,
             viewMode: 'list',
             mainMapInstance: null,
             mapInstances: {}, // Changed to object for index-based access
-            pointsContext: new PointsContext(new SortByProximityStrategy()),
+            // pointsContext: new PointsContext(new SortByProximityStrategy()), // Removed strategy
             mapsLoaded: false,
-            locationAcquired: false,
+            // locationAcquired: false, // Removed locationAcquired
             mapLoaded: {}, // Track loaded state for each map
             observer: null, // IntersectionObserver instance
         };
     },
+
     beforeUnmount() {
         if (this.observer) {
             this.observer.disconnect();
@@ -93,18 +93,22 @@ export default {
             }
         },
         tryInitialize() {
-            if (this.mapsLoaded && this.locationAcquired) {
-                this.sortPoints();
+            if (this.mapsLoaded) {
+                this.initListOrMap();
             }
         },
-        sortPoints() {
-            this.sortedMaps = this.pointsContext.sortPoints(this.userLocation, this.maps);
-            if (this.viewMode === 'list') {
+        initListOrMap() {
+             if (this.viewMode === 'list') {
                 this.$nextTick(() => {
                     this.initMaps();
                 });
+            } else if (this.viewMode === 'map') {
+                 this.$nextTick(() => {
+                    this.initMainMap();
+                });
             }
         },
+        // sortPoints removed
         initMaps() {
             // Setup IntersectionObserver
             if (this.observer) {
@@ -136,7 +140,7 @@ export default {
             });
         },
         initMap(index) {
-            const map = this.sortedMaps[index];
+            const map = this.maps[index];
             if (!map) return;
 
             // Check if map instance already exists
@@ -175,35 +179,15 @@ export default {
             this.mapLoaded = {};
         },
         setViewMode(mode) {
+            this.destroyMaps();
             this.viewMode = mode;
-            this.$nextTick(() => {
-                if (this.viewMode === 'list') {
-                    this.initMaps();
-                } else if (this.viewMode === 'map') {
-                    this.initMainMap();
-                }
-            });
+            this.initListOrMap();
         },
-        getUserLocation() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(position => {
-                    this.userLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
-                    this.locationAcquired = true;
-                    this.tryInitialize();
-                }, () => {
-                    logger.error('Error al obtener la ubicación del usuario.');
-                    this.locationAcquired = true; // Still resolve to not block the flow
-                    this.tryInitialize();
-                });
-            } else {
-                logger.error('Geolocalización no soportada.');
-                this.locationAcquired = true; // Still resolve to not block the flow
-                this.tryInitialize();
-            }
-        },
+        // getUserLocation removed
+
     },
     mounted() {
-        this.getUserLocation();
+        // this.getUserLocation(); // Removed
         this.fetchData();
     },
 };
