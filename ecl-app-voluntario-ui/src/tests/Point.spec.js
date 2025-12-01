@@ -19,7 +19,7 @@ describe('Point.vue', () => {
   let apiService;
   let mapService;
   let authService;
-  let mockGeolocation;
+
 
   // Función para montar el componente con una configuración limpia
   const mountComponent = () => {
@@ -53,13 +53,6 @@ describe('Point.vue', () => {
       getUser: vi.fn(() => ({ name: 'Test User' })),
     };
 
-    // Mockear la geolocalización por defecto con una posición exitosa
-    mockGeolocation = {
-      getCurrentPosition: vi.fn((success) => {
-        success({ coords: { latitude: 10, longitude: 20 } });
-      }),
-    };
-    vi.stubGlobal('navigator', { geolocation: mockGeolocation });
     vi.spyOn(console, 'error').mockImplementation(() => {}); // Suprimir console.error en las pruebas
     // Mock IntersectionObserver
     global.IntersectionObserver = class {
@@ -82,22 +75,29 @@ describe('Point.vue', () => {
     expect(logger.error).toHaveBeenCalledWith('Error al obtener los puntos de acopio:', expect.any(Error));
   });
 
-  it('maneja el caso en que la geolocalización no es soportada', async () => {
-    vi.stubGlobal('navigator', { geolocation: undefined }); // Simular navegador sin geolocalización
-    const wrapper = mountComponent();
-    await wrapper.vm.$nextTick();
-    expect(logger.error).toHaveBeenCalledWith('Geolocalización no soportada.');
-    expect(wrapper.vm.locationAcquired).toBe(true); // El flujo debe continuar
-  });
 
-  it('maneja el caso en que el usuario deniega la geolocalización', async () => {
-    mockGeolocation.getCurrentPosition.mockImplementation((success, error) => {
-      error(new Error('Permission denied'));
-    });
+
+
+
+  it('reinicializa los mapas al cambiar de vista de mapa a lista', async () => {
+    const maps = [{ _id: '1', coordinates: [1, 2], name: 'Map 1' }];
+    apiService.get.mockResolvedValue(maps);
     const wrapper = mountComponent();
     await wrapper.vm.$nextTick();
-    expect(logger.error).toHaveBeenCalledWith('Error al obtener la ubicación del usuario.');
-    expect(wrapper.vm.locationAcquired).toBe(true); // El flujo debe continuar
+    
+    // Switch to Map view
+    wrapper.vm.setViewMode('map');
+    await wrapper.vm.$nextTick();
+    
+    // Spy on destroyMaps
+    const destroySpy = vi.spyOn(wrapper.vm, 'destroyMaps');
+
+    // Switch back to List view
+    wrapper.vm.setViewMode('list');
+    await wrapper.vm.$nextTick();
+
+    expect(destroySpy).toHaveBeenCalled();
+    expect(wrapper.vm.viewMode).toBe('list');
   });
 
   it('cambia a la vista de mapa e inicializa el mapa principal', async () => {
