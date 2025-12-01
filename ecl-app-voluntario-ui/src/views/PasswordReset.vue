@@ -1,5 +1,7 @@
 <template>
-    <div class="flex min-h-screen">
+  <div class="min-h-screen flex flex-col">
+    <PublicNavbar />
+    <div class="flex flex-1">
       <!-- Left side with chromed background -->
       <div class="hidden w-1/2 bg-gradient-to-r from-purple-300 to-purple-600 lg:flex items-center justify-center">
         <div class="text-center">
@@ -7,7 +9,7 @@
           <p class="text-white text-base md:text-lg">Emergencias Chile.</p>
         </div>
       </div>
-  
+
       <!-- Right side with reset form -->
       <div class="flex items-center justify-center w-full lg:w-1/2 bg-gray-200 p-8">
         <div class="w-full max-w-md space-y-8">
@@ -33,13 +35,20 @@
         </div>
       </div>
     </div>
-  </template>
-  
-  <script>
+  </div>
+</template>
+
+<script>
 import { inject } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import logger from '../utils/logger.js';
+import PublicNavbar from '../components/navbar/PublicNavbar.vue';
+import { showNotification } from '../utils/notification.js';
 
 export default {
+  components: {
+    PublicNavbar
+  },
   setup() {
     const apiService = inject('apiService');
     const route = useRoute();
@@ -58,24 +67,24 @@ export default {
         await this.apiService.post(`/api/auth/reset/${token}`, {
           password: this.password
         });
-        alert('Contraseña restablecida correctamente.');
+        showNotification('Contraseña restablecida correctamente.', 'success');
         this.router.push('/login');
       } catch (error) {
-        console.error(error);
-        alert('Error al intentar restablecer la contraseña.');
+        logger.error(error);
+        showNotification('Error al intentar restablecer la contraseña.', 'error');
       }
     }
   }
 };
 </script>
-  
-  <style scoped>
-  .no-scroll {
-    overflow: hidden;
-  }
-  
-  .btn-primary {
-    background-color: #6B46C1; /* Cambiar al color deseado */
-  }
-  </style>
+
+<style scoped>
+.no-scroll {
+  overflow: hidden;
+}
+
+.btn-primary {
+  background-color: #6B46C1; /* Cambiar al color deseado */
+}
+</style>
   
