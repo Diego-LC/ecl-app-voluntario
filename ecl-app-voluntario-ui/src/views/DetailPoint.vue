@@ -65,6 +65,7 @@ import L from 'leaflet';
 import markerIconUrl from '../assets/marker-icon.png';
 import Navbar from '../components/navbar/Navbar.vue';
 import { API_BASE_URL } from '../constants/config.js';
+import logger from '../utils/logger.js';
 
 export default {
     name: 'Gallery',
@@ -108,7 +109,7 @@ export default {
                 this.bigImage = image; // Asignar la URL de la imagen del servidor
                 this.initMap();
             } catch (error) {
-                console.error('Error fetching point details:', error);
+                logger.error('Error fetching point details:', error);
             }
         },
         initMap() {

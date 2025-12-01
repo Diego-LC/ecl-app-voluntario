@@ -1,7 +1,8 @@
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import Login from '../views/Login.vue';
+import * as notificationUtils from '../utils/notification.js';
 
 // Mock del router para simular la navegación
 const mockRouter = {
@@ -17,6 +18,11 @@ const mockAuthService = {
   saveUser: vi.fn(),
 };
 
+// Mock de showNotification
+vi.mock('../utils/notification.js', () => ({
+  showNotification: vi.fn(),
+}));
+
 // Función para montar el componente con los mocks
 const mountComponent = () => {
   return mount(Login, {
@@ -28,6 +34,10 @@ const mountComponent = () => {
         apiService: mockApiService,
         authService: mockAuthService,
       },
+      stubs: {
+        PublicNavbar: true, // Stub PublicNavbar to avoid rendering issues
+        'router-link': true
+      }
     },
   });
 };
@@ -83,14 +93,14 @@ describe('Login.vue', () => {
     // Verificar que se redirigió a la página de inicio
     expect(mockRouter.push).toHaveBeenCalledWith('/home');
     
-    // Verificar que no se muestra ningún mensaje de error
-    expect(wrapper.find('.error-message').exists()).toBe(false);
+    // Verificar que no se muestra ningún mensaje de error (showNotification no debe ser llamado con error)
+    expect(notificationUtils.showNotification).not.toHaveBeenCalledWith(expect.stringContaining('Error'), 'error');
   });
 
   it('debe mostrar un error de credenciales incorrectas (401)', async () => {
-    // Simular un error 401 de la API
+    // Simular un error 401 de la API con mensaje específico
     const error = new Error('Unauthorized');
-    error.response = { status: 401 };
+    error.response = { status: 401, data: { message: 'Invalid credentials' } };
     mockApiService.post.mockRejectedValue(error);
 
     const wrapper = mountComponent();
@@ -103,10 +113,10 @@ describe('Login.vue', () => {
     // Esperar a que el DOM se actualice
     await wrapper.vm.$nextTick();
 
-    // Verificar que se muestra el mensaje de error correcto
-    const errorDiv = wrapper.find('.p-4.mb-4.text-sm.text-red-700');
-    expect(errorDiv.exists()).toBe(true);
-    expect(errorDiv.text()).toContain('Credenciales incorrectas');
+    // Verificar que se muestra la alerta de error
+    const alert = wrapper.find('[role="alert"]');
+    expect(alert.exists()).toBe(true);
+    expect(alert.text()).toContain('Correo electrónico o contraseña incorrectos.');
 
     // Verificar que no se redirigió ni se guardaron datos
     expect(mockRouter.push).not.toHaveBeenCalled();
@@ -126,10 +136,10 @@ describe('Login.vue', () => {
     // Esperar a que el DOM se actualice
     await wrapper.vm.$nextTick();
 
-    // Verificar que se muestra el mensaje de error genérico
-    const errorDiv = wrapper.find('.p-4.mb-4.text-sm.text-red-700');
-    expect(errorDiv.exists()).toBe(true);
-    expect(errorDiv.text()).toContain('No se pudo conectar con el servidor');
+    // Verificar que se muestra la alerta de error
+    const alert = wrapper.find('[role="alert"]');
+    expect(alert.exists()).toBe(true);
+    expect(alert.text()).toContain('No se pudo conectar con el servidor. Por favor, intente más tarde.');
   });
 
   it('debe mostrar un error si la respuesta de la API es exitosa pero inválida', async () => {
@@ -145,10 +155,10 @@ describe('Login.vue', () => {
     // Esperar a que el DOM se actualice
     await wrapper.vm.$nextTick();
 
-    // Verificar que se muestra el mensaje de error apropiado
-    const errorDiv = wrapper.find('.p-4.mb-4.text-sm.text-red-700');
-    expect(errorDiv.exists()).toBe(true);
-    expect(errorDiv.text()).toContain('Respuesta inválida del servidor.');
+    // Verificar que se muestra la alerta de error
+    const alert = wrapper.find('[role="alert"]');
+    expect(alert.exists()).toBe(true);
+    expect(alert.text()).toContain('Respuesta inválida del servidor.');
 
     // Verificar que no se redirigió
     expect(mockRouter.push).not.toHaveBeenCalled();

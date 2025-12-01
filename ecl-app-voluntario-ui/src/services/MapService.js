@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import { MapConfig } from '../config/MapConfig.js';
 import markerIconUrl from '../assets/marker-icon.png';
+import logger from '../utils/logger.js';
 
 export class MapService {
   createMap(elementId, coordinates, zoom) {
@@ -8,7 +9,7 @@ export class MapService {
     if (mapElement) {
       return L.map(elementId).setView(coordinates, zoom);
     }
-    console.error(`Map element not found for ID ${elementId}`);
+    logger.error(`Map element not found for ID ${elementId}`);
     return null;
   }
 
