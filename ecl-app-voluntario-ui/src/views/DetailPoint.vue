@@ -38,12 +38,10 @@
             </div>
 
             <!-- Nuevo título y contenedores fuera del grid -->
-            <div class="w-11/12 mx-auto mt-6 pb-6">
+            <div class="w-11/12 mx-auto mt-6 pb-6" v-if="resources.length > 0">
                 <h2 class="text-xl font-semibold mb-2">Puedes ayudar con</h2>
                 <div class="grid grid-cols-3 gap-4">
-                    <div class="bg-white p-4 shadow-md rounded-md">Ropa</div>
-                    <div class="bg-white p-4 shadow-md rounded-md">Alimentos</div>
-                    <div class="bg-white p-4 shadow-md rounded-md">Material de construcción</div>
+                    <div v-for="resource in resources" :key="resource" class="bg-white p-4 shadow-md rounded-md capitalize">{{ resource }}</div>
                 </div>
             </div>
         </div>
@@ -78,14 +76,15 @@ export default {
     },
     data() {
         return {
-            smallImage: 'https://www.cruzroja.cl/wp-content/uploads/2021/05/10-new.jpg',
-            bigImage: '', // Ahora se inicializará con la imagen del servidor
-            title: 'Título del punto de acopío',
-            description: 'Descripción del punto de acopío',
+            smallImage: '',
+            bigImage: '',
+            title: '',
+            description: '',
             mapCenter: [-38.73965, -72.59842],
             mapZoom: 13,
             mapInstance: null,
-            showMap: false // Variable para controlar la visibilidad del mapa
+            showMap: false, // Variable para controlar la visibilidad del mapa
+            resources: [] // Array para almacenar los recursos del punto
         };
     },
     props: ['id'],
@@ -102,11 +101,13 @@ export default {
         async fetchPointDetails() {
             try {
                 const response = await this.apiService.get(`/api/maps/${this.id}`);
-                const { name, description, coordinates, image } = response;
+                const { name, description, coordinates, image, resources } = response;
                 this.title = name;
                 this.description = description;
                 this.mapCenter = coordinates;
-                this.bigImage = image; // Asignar la URL de la imagen del servidor
+                this.bigImage = image;
+                this.smallImage = this.getImageUrl(image);
+                this.resources = resources || []; // Asignar recursos
                 this.initMap();
             } catch (error) {
                 logger.error('Error fetching point details:', error);
