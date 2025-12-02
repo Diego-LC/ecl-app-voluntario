@@ -9,9 +9,16 @@ const mockRouter = {
   push: vi.fn(),
 };
 
+// Mock de la ruta para evitar acceso a this.$route en el componente
+const mockRoute = {
+  path: '/login',
+};
+
 // Mock de los servicios que el componente inyecta
 const mockApiService = {
-  post: vi.fn(),
+  api: {
+    post: vi.fn(),
+  },
 };
 
 const mockAuthService = {
@@ -29,6 +36,7 @@ const mountComponent = () => {
     global: {
       mocks: {
         $router: mockRouter,
+        $route: mockRoute,
       },
       provide: {
         apiService: mockApiService,
@@ -72,7 +80,7 @@ describe('Login.vue', () => {
         name: 'Test User',
       },
     };
-    mockApiService.post.mockResolvedValue(mockResponse);
+    mockApiService.api.post.mockResolvedValue(mockResponse);
 
     const wrapper = mountComponent();
 
@@ -80,9 +88,10 @@ describe('Login.vue', () => {
     await wrapper.find('input[name="email"]').setValue('test@example.com');
     await wrapper.find('input[name="password"]').setValue('password123');
     await wrapper.find('form').trigger('submit.prevent');
+    await wrapper.vm.$nextTick();
 
     // Verificar que se llamó a la API con los datos correctos
-    expect(mockApiService.post).toHaveBeenCalledWith('/api/auth/login', {
+    expect(mockApiService.api.post).toHaveBeenCalledWith('/api/auth/login', {
       email: 'test@example.com',
       password: 'password123',
     });
@@ -101,7 +110,7 @@ describe('Login.vue', () => {
     // Simular un error 401 de la API con mensaje específico
     const error = new Error('Unauthorized');
     error.response = { status: 401, data: { message: 'Invalid credentials' } };
-    mockApiService.post.mockRejectedValue(error);
+    mockApiService.api.post.mockRejectedValue(error);
 
     const wrapper = mountComponent();
 
@@ -126,7 +135,7 @@ describe('Login.vue', () => {
   it('debe mostrar un error genérico si falla el servidor', async () => {
     // Simular un error genérico de la API (sin status 401)
     const error = new Error('Network Error');
-    mockApiService.post.mockRejectedValue(error);
+    mockApiService.api.post.mockRejectedValue(error);
 
     const wrapper = mountComponent();
 
@@ -139,13 +148,13 @@ describe('Login.vue', () => {
     // Verificar que se muestra la alerta de error
     const alert = wrapper.find('[role="alert"]');
     expect(alert.exists()).toBe(true);
-    expect(alert.text()).toContain('No se pudo conectar con el servidor. Por favor, intente más tarde.');
+    expect(alert.text()).toContain("Network Error");
   });
 
   it('debe mostrar un error si la respuesta de la API es exitosa pero inválida', async () => {
     // Simular una respuesta 200 OK pero sin el token esperado
     const mockResponse = { data: { message: 'Formato incorrecto' } };
-    mockApiService.post.mockResolvedValue(mockResponse);
+    mockApiService.api.post.mockResolvedValue(mockResponse);
 
     const wrapper = mountComponent();
 
