@@ -93,11 +93,16 @@ export default {
           password: this.password
         });
 
-        if (response.data && response.data.token) {
+        const payload = response.data || {};
+        const token = payload.token || payload.data?.token;
+        const role = payload.role || payload.data?.role;
+        const name = payload.name || payload.data?.name;
+
+        if (token) {
           const userData = {
-            token: response.data.token,
-            role: response.data.role,
-            name: response.data.name
+            token,
+            role,
+            name
           };
           this.authService.saveUser(userData);
           showNotification('Inicio de sesión exitoso.', 'success');
