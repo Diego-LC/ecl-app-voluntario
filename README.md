@@ -22,7 +22,7 @@ Portal para voluntarios de EmergenciasChile. Permite explorar puntos de acopio y
 
 ## Documentación completa
 
-- Guía general y flujos: `ecl-docs/docs-ecl-app-voluntario`
-- API: `ecl-docs/docs-ecl-api`
+- Guía general y flujos: [`ecl-docs/docs-ecl-app-voluntario`](https://gitlab.com/dci-project/tis-dci/proyectos/2025-2s/emergenciaschile/ecl-doc/-/tree/main/docs-ecl-app-voluntario)
+- API: [`ecl-docs/docs-ecl-api`](https://gitlab.com/dci-project/tis-dci/proyectos/2025-2s/emergenciaschile/ecl-doc/-/tree/main/docs-ecl-api)
 
-Este README resume el uso básico. Refiérete a `ecl-docs` para instrucciones detalladas, diagramas y troubleshooting.
+Este README resume el uso básico. Refiérete a [`ecl-docs`](https://gitlab.com/dci-project/tis-dci/proyectos/2025-2s/emergenciaschile/ecl-doc) para instrucciones detalladas, diagramas y troubleshooting.
